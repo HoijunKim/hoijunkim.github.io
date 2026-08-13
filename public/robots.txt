@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hoijun-kim.github.io/sitemap-index.xml
+Sitemap: https://hoijunkim.github.io/sitemap-index.xml

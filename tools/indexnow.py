@@ -23,7 +23,7 @@ import urllib.error
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-HOST = "hoijun-kim.github.io"
+HOST = "hoijunkim.github.io"
 ENDPOINT = "https://api.indexnow.org/indexnow"
 
 

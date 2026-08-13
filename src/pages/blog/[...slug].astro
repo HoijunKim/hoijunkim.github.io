@@ -47,10 +47,10 @@ const schema = {
   description: post.data.description,
   datePublished: post.data.date.toISOString(),
   ...(post.data.updated && { dateModified: post.data.updated.toISOString() }),
-  author: { "@type": "Person", name: "Hoijun Kim", url: "https://hoijun-kim.github.io/" },
-  mainEntityOfPage: `https://hoijun-kim.github.io/blog/${post.id}/`,
+  author: { "@type": "Person", name: "Hoijun Kim", url: "https://hoijunkim.github.io/" },
+  mainEntityOfPage: `https://hoijunkim.github.io/blog/${post.id}/`,
   inLanguage: post.data.lang,
-  image: `https://hoijun-kim.github.io/og/${post.id}.png`,
+  image: `https://hoijunkim.github.io/og/${post.id}.png`,
 };
 ---
 

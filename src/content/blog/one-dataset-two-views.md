@@ -16,7 +16,7 @@ There is one array of projects. The board renders from it, and so does
 `/work.json` - a real file you can fetch:
 
 ```bash
-curl -s https://hoijun-kim.github.io/work.json | jq '.work[].name'
+curl -s https://hoijunkim.github.io/work.json | jq '.work[].name'
 ```
 
 The `raw` tab shows the contents of that file, syntax-highlighted at build

@@ -18,13 +18,13 @@ const schema = {
   "@context": "https://schema.org",
   "@type": "Blog",
   name: "Hoijun Kim - writing",
-  url: "https://hoijun-kim.github.io/blog/",
+  url: "https://hoijunkim.github.io/blog/",
   inLanguage: ["en", "ko"],
   blogPost: listed.map((p) => ({
     "@type": "BlogPosting",
     headline: p.data.title,
     datePublished: p.data.date.toISOString(),
-    url: `https://hoijun-kim.github.io/blog/${p.id}/`,
+    url: `https://hoijunkim.github.io/blog/${p.id}/`,
   })),
 };
 ---

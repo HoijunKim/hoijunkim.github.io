@@ -22,13 +22,13 @@ const schema = {
   name: meta.name,
   description: meta.description,
   inLanguage: meta.lang,
-  url: `https://hoijun-kim.github.io/blog/series/${id}/`,
+  url: `https://hoijunkim.github.io/blog/series/${id}/`,
   hasPart: live.map((p) => ({
     "@type": "BlogPosting",
     headline: p.data.title,
     position: p.data.series!.part,
     datePublished: p.data.date.toISOString(),
-    url: `https://hoijun-kim.github.io/blog/${p.id}/`,
+    url: `https://hoijunkim.github.io/blog/${p.id}/`,
   })),
 };
 ---

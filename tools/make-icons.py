@@ -172,7 +172,7 @@ def make_og():
 
     d.text(
         (W - 92, H - 76),
-        "hoijun-kim.github.io",
+        "hoijunkim.github.io",
         font=font("plex-mono-400", 24),
         fill=MUTED,
         anchor="rs",

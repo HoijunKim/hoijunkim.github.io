@@ -10,7 +10,7 @@ export const analytics = {
    * Sign up at https://www.goatcounter.com/signup, then paste the code here.
    * Cookieless and ~3.5 KB, so there is nothing to ask consent for.
    */
-  goatcounter: "hoijun-kim",
+  goatcounter: "hoijunkim",
 };
 
 export const views = {
@@ -30,7 +30,7 @@ export const comments = {
    * The ids came from the GitHub API and match the repo below.
    */
   enabled: true,
-  repo: "hoijun-kim/hoijun-kim.github.io",
+  repo: "hoijunkim/hoijunkim.github.io",
   repoId: "R_kgDOTk6TBg",
   /** Announcements: only maintainers can open threads, giscus does it for them */
   category: "Announcements",

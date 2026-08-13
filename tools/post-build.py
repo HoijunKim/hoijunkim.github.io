@@ -246,7 +246,7 @@ def og_card(title: str, date: str, korean: bool) -> Image.Image:
     d.text((x, H - 96), date, font=font("plex-mono-400", 24), fill=INK_2, anchor="ls")
     d.text(
         (W - x, H - 96),
-        "hoijun-kim.github.io",
+        "hoijunkim.github.io",
         font=font("plex-mono-400", 24),
         fill=MUTED,
         anchor="rs",
