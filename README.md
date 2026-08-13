@@ -1,6 +1,6 @@
-# hoijun-kim.github.io
+# hoijunkim.github.io
 
-My personal site and blog - https://hoijun-kim.github.io
+My personal site and blog - https://hoijunkim.github.io
 
 Astro, no UI framework. The pages ship as static HTML with a few dozen lines of
 JavaScript; nothing on the site needs script to be readable.
