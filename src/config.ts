@@ -13,6 +13,17 @@ export const analytics = {
   goatcounter: "hoijunkim",
 };
 
+export const search = {
+  /**
+   * The token Search Console hands out for a property. A github.io subdomain
+   * cannot be verified by DNS - github.io answers from GitHub's nameservers,
+   * so there is no zone to add a TXT record to - which leaves the meta tag and
+   * the HTML file in public/. The tag only has to be on the home page, so it
+   * is rendered there and nowhere else.
+   */
+  googleVerification: "sHyj8v9l-KYGaoGzesPPCgxDY_dz1ydMkh6_oG7rPRc",
+};
+
 export const views = {
   /**
    * Print the count on each post. Needs `analytics.goatcounter`, plus "Allow

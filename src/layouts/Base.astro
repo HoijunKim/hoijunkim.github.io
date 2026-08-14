@@ -2,7 +2,7 @@
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { analytics, analyticsOn } from "../config";
+import { analytics, analyticsOn, search } from "../config";
 
 export interface Props {
   title: string;
@@ -40,6 +40,10 @@ const {
 // actually returns 200.
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const imageURL = new URL(image, Astro.site).href;
+
+// Search Console reads the tag off the home page only, so the other 87 pages
+// carry no copy of it.
+const verify = Astro.url.pathname === "/" ? search.googleVerification : "";
 ---
 
 <!doctype html>
@@ -51,6 +55,7 @@ const imageURL = new URL(image, Astro.site).href;
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="alternate" type="application/rss+xml" title="Hoijun Kim" href="/rss.xml" />
+    {verify && <meta name="google-site-verification" content={verify} />}
     {alternates.map(([code, path]) => (
       <link rel="alternate" hreflang={code} href={new URL(path, Astro.site).href} />
     ))}
