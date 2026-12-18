@@ -1,7 +1,7 @@
 ---
 title: "What the first-layer kernels learned was line endings"
 description: "A convolution carries nothing along. One kernel reads five characters at a position and slides. Searching the trained first layer for the five characters each channel responds to most turns up detectors for newlines, decimals, backticks and commas."
-date: 2025-12-07
+date: 2026-08-03
 lang: en
 kind: guide
 series:

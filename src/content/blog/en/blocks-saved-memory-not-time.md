@@ -1,7 +1,7 @@
 ---
 title: "Saved 1.6x the memory, lost 1.7x the time"
 description: "Part ten ended with a dense cache tensor sized by its longest row. Cutting it into fixed-size blocks takes the peak allocation from 4,064 slots to 2,560. Then gathering the scattered blocks cost more than the padding it removed."
-date: 2025-11-01
+date: 2026-07-31
 lang: en
 kind: guide
 series:

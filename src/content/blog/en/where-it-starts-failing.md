@@ -1,7 +1,7 @@
 ---
 title: "Where it starts failing"
 description: "Five architectures run under one protocol with the copy distance swept from 2 to 60. The RNN breaks between 4 and 8, the LSTM between 8 and 16. The CNN has a receptive field of 17 but only solves up to distance 12, and my explanation for why was refuted as soon as I set it up."
-date: 2026-01-18
+date: 2026-08-04
 lang: en
 kind: guide
 series:

@@ -1,7 +1,7 @@
 ---
 title: "Comparing by steps favoured the transformer"
 description: "Paying off part seven's debt. Recurrence goes in order, so it should be the slow one - and the LSTM comes in at 0.82 times the transformer. The cost of being sequential is there, hidden by a fused kernel, and what makes the transformer expensive is the number of steps rather than the price of one."
-date: 2026-01-06
+date: 2026-08-03
 lang: en
 kind: guide
 series:

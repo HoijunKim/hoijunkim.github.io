@@ -1,7 +1,7 @@
 ---
 title: "At the same budget the GRU wins - for 700 steps"
 description: "RNN, LSTM, GRU and a 1D causal CNN trained on the same corpus with the same parameter budget and optimiser as the transformer from the previous series. The GRU's best validation loss, 1.6449, beats the transformer's 1.7679. But it only leads between steps 500 and 1200, and by step 4000 it has collapsed to 3.4170."
-date: 2025-12-25
+date: 2026-08-01
 lang: en
 kind: guide
 series:

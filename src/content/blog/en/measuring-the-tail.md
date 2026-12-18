@@ -1,7 +1,7 @@
 ---
 title: "Measuring the tail put part twelve's k=8 47% behind"
 description: "Part twelve picked k=8 on throughput. Measured on inter-token p99, k=8 sits at 8.21ms against k=1's 5.57ms - 47% worse. Prefill chunking, which part twelve named and left alone, turns out to hold two of the six points on the frontier."
-date: 2025-11-13
+date: 2026-08-01
 lang: en
 kind: guide
 series:

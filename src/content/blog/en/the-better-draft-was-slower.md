@@ -1,7 +1,7 @@
 ---
 title: "The better the draft, the slower it got"
 description: "Speculative decoding has a cheap model write several characters ahead and an expensive one check them in a single pass. This measures whether the output distribution really survives, and why a draft with 0.9 acceptance loses to one with 0.29."
-date: 2025-09-20
+date: 2026-07-30
 lang: en
 kind: guide
 series:

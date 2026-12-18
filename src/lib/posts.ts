@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import { seriesOf } from "../data/series";
+import { series, seriesOf } from "../data/series";
 
 export type Post = CollectionEntry<"blog">;
 
@@ -16,8 +16,16 @@ export async function posts(): Promise<Post[]> {
   const all = await getCollection("blog");
   return all
     .filter((p) => showDrafts || !p.data.draft)
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || sameDay(b) - sameDay(a));
 }
+
+/**
+ * Posts written earlier were moved in a few at a time, so one date can hold
+ * several. Within a day a later series, then a later part, counts as newer.
+ */
+const seriesOrder = Object.keys(series);
+const sameDay = (p: Post) =>
+  p.data.series ? seriesOrder.indexOf(p.data.series.id) * 1000 + p.data.series.part : -1;
 
 /**
  * A translation lives at en/<slug> next to <slug>. Pairing by path means a

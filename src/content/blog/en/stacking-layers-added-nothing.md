@@ -1,7 +1,7 @@
 ---
 title: "Stacking layers added nothing"
 description: "Part eleven's open question - why 12 - measured across six configurations. Kernel 5 breaks at exactly 12 whether it has 4, 6 or 8 layers and whether its receptive-field bound is 16, 24 or 32. Both candidate explanations were wrong, and the only thing that extends the usable distance is a wider kernel."
-date: 2026-01-24
+date: 2026-08-04
 lang: en
 kind: guide
 series:

@@ -1,7 +1,7 @@
 ---
 title: "Pulling the gates out, the forget gate had barely moved"
 description: "Reading what an LSTM opens and closes straight out of the trained weights. The forget gate averages 0.495, essentially the sigmoid(0) = 0.5 it started at, and not one of the 325 units holds anything longer than three characters. Yet the state remembers longer than that."
-date: 2025-11-25
+date: 2026-08-03
 lang: en
 kind: guide
 series:

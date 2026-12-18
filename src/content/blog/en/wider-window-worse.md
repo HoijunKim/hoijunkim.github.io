@@ -1,7 +1,7 @@
 ---
 title: "Widening the window for free made it worse"
 description: "The convolution's receptive field taken from 17 characters to 125 at the same budget. Wider is worse throughout. Even holding parameters, channels, depth and kernel fixed and widening from 17 to 61 by dilation alone costs 0.10 - because dilation does not widen so much as thin."
-date: 2025-12-13
+date: 2026-08-03
 lang: en
 kind: guide
 series:

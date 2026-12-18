@@ -1,7 +1,7 @@
 ---
 title: "Changing the task inverted the order"
 description: "Parts two, five and eight each attached the same caveat - this conclusion belongs to a task where the front of the sequence hardly matters. So here is one where it must. The transformer solves it outright at 0.0002 while RNN, LSTM and CNN never move off chance."
-date: 2026-01-12
+date: 2026-08-04
 lang: en
 kind: guide
 series:

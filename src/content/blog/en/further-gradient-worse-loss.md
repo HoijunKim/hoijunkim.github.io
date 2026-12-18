@@ -1,7 +1,7 @@
 ---
 title: "Sending the gradient further made the loss worse"
 description: "How far back the loss at the last position reaches, measured for five architectures. Gates barely extend it - PyTorch starts the forget gate at bias 0, so half the signal dies every step. Open it and the gradient reaches the whole context, and the loss gets monotonically worse."
-date: 2025-12-31
+date: 2026-08-01
 lang: en
 kind: guide
 series:

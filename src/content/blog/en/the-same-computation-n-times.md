@@ -1,7 +1,7 @@
 ---
 title: "The same computation, n times over"
 description: "Every character drawn recomputes the whole preceding context. Adding a cache cuts the arithmetic 130-fold and the wall clock only 3-fold, and this measures where that gap comes from."
-date: 2025-09-08
+date: 2026-07-30
 lang: en
 kind: guide
 series:

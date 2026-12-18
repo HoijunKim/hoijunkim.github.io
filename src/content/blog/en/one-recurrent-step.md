@@ -1,7 +1,7 @@
 ---
 title: "What one recurrent step computes"
 description: "Opening up what it means to read text with a single hidden state. 73% of the 637k parameters sit in the one matrix that carries state to state, unit 546 of 683 switches on at every space, and changing one character leaves half its trace gone four characters later."
-date: 2025-11-19
+date: 2026-08-02
 lang: en
 kind: guide
 series:

@@ -1,7 +1,7 @@
 ---
 title: "Counting the prefill turned 1.56x into 1.22x"
 description: "Parts nine through eleven compared schedules by counting decode steps only. Add the cost of pushing the prompt in and continuous batching's advantage halves - because slots free one at a time, it splits prefill into 144 calls instead of 8."
-date: 2025-11-07
+date: 2026-07-31
 lang: en
 kind: guide
 series:

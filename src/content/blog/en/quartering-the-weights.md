@@ -1,7 +1,7 @@
 ---
 title: "What disappears when the weights are quartered"
 description: "Part two's cache outgrew the weights, so this attacks the weights. Going from float32 to int8 costs 0.0017 of loss - and the generated text diverges at the twenty-second character."
-date: 2025-09-14
+date: 2026-07-30
 lang: en
 kind: guide
 series:

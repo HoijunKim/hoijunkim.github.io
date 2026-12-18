@@ -1,7 +1,7 @@
 ---
 title: "Shallow stacks use the whole bound"
 description: "Part twelve found that raising the receptive-field bound does not raise the distance a CNN can use. Cut the depth to two or three layers and the whole bound gets used, with nothing left over. And matching the depth at four exposes an error: part twelve's line put depth-mixed points on a kernel axis, and kernel 3 sits 1.5 characters below it."
-date: 2026-01-30
+date: 2026-08-04
 lang: en
 kind: guide
 series:

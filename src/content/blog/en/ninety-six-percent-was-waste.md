@@ -1,7 +1,7 @@
 ---
 title: "96% of a batch of one was waste"
 description: "Part two found that what was being paid for was overhead, not multiplication. This puts a number on that share and then converts it into throughput by batching. The price is latency."
-date: 2025-09-26
+date: 2026-07-31
 lang: en
 kind: guide
 series:

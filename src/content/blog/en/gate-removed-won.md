@@ -1,7 +1,7 @@
 ---
 title: "The one with a gate removed won"
 description: "A GRU merges the LSTM's input and forget gates into one. The obvious reason that would be safe is that the LSTM does not really use them separately - measured, it does, at a correlation of 0.071. And it still loses: matched on width, with 23% fewer parameters, the GRU is ahead."
-date: 2025-12-01
+date: 2026-08-03
 lang: en
 kind: guide
 series:

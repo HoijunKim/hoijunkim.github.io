@@ -1,7 +1,7 @@
 ---
 title: "A character read costs a fortieth of one written"
 description: "Same model, same weights, and reading a prompt costs 40 times less per character than producing one. Part five's a and b explain it, and so does why serving systems name the two phases separately."
-date: 2025-10-08
+date: 2026-07-31
 lang: en
 kind: guide
 series:

@@ -1,7 +1,7 @@
 ---
 title: "Padding waste was never about the batch"
 description: "Part five measured padding waste converging on 50% once request lengths spread out. That number rested on taking requests in the order they arrive. Allow reordering and what sets the waste is not the batch size but how many are pooled."
-date: 2025-10-20
+date: 2026-07-31
 lang: en
 kind: guide
 series:

@@ -1,7 +1,7 @@
 ---
 title: "Pooling throws away three bits of position"
 description: "What pooling buys and what it spends, measured separately. At window 8 a one-character shift moves the representation 0.22 instead of 1.16 - and the price is 3.00 bits saying which position inside the window won. For next-character prediction that trade loses."
-date: 2025-12-19
+date: 2026-08-03
 lang: en
 kind: guide
 series:

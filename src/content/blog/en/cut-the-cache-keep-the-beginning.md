@@ -1,7 +1,7 @@
 ---
 title: "Cut the cache and keep the beginning"
 description: "Part two ended with the cache larger than the weights. Dropping the oldest entries is the obvious fix, and what gets kept decides the outcome. Keeping the first eight positions runs at 19% of the cache for almost the full-cache loss."
-date: 2025-10-02
+date: 2026-07-31
 lang: en
 kind: guide
 series:

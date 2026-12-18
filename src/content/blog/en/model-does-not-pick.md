@@ -1,7 +1,7 @@
 ---
 title: "The model does not pick the next character"
 description: "What a trained model emits is a distribution, not a character. Choosing is a separate rule bolted on afterwards, and this measures how much that rule changes the result using the model built in part thirteen."
-date: 2025-09-02
+date: 2026-07-30
 lang: en
 kind: guide
 series:

@@ -1,7 +1,7 @@
 ---
 title: "Filling the empty slot made the cache longer"
 description: "Part nine sorted by length and took padding waste from 47% to 0.7%. That handle does not turn here, because generation length cannot be known in advance. Continuous batching fills the slot instead - and pays for it in the cache attention has to read."
-date: 2025-10-26
+date: 2026-07-31
 lang: en
 kind: guide
 series:

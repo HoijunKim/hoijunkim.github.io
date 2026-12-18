@@ -1,7 +1,7 @@
 ---
 title: "No amount of zeros makes it faster"
 description: "Part three flattened the weights into int8. This sets them to zero instead. Which ones get zeroed decides everything, quantisation wins at every compression ratio, and zeroing 99% of them changes the clock not at all."
-date: 2025-10-14
+date: 2026-07-31
 lang: en
 kind: guide
 series:
