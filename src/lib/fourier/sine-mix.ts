@@ -15,6 +15,7 @@ export function sineMixPaths(sines: readonly Sine[]) {
   return {
     sum: wave(sines),
     parts: sines.length > 1 ? sines.map((s) => wave([s])) : [],
-    spectrum: spikePath(a, SPECTRUM.w, SPECTRUM.h, 1),
+    // 1 fits any single sine; two sliders on one frequency add, so grow only then
+    spectrum: spikePath(a, SPECTRUM.w, SPECTRUM.h, Math.max(1, ...a)),
   };
 }

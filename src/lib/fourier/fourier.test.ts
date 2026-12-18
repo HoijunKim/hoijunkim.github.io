@@ -74,3 +74,8 @@ test("sineMixPaths draws one faint part per sine only when there are several", (
   assert.equal(sineMixPaths([{ amp: 1, freq: 440, phase: 0 }]).parts.length, 0);
   assert.equal(sineMixPaths([{ amp: 1, freq: 220, phase: 0 }, { amp: 1, freq: 330, phase: 0 }]).parts.length, 2);
 });
+
+test("sineMixPaths keeps a doubled bar inside the box when two sines share a frequency", () => {
+  const { spectrum } = sineMixPaths([{ amp: 1, freq: 440, phase: 0 }, { amp: 1, freq: 440, phase: 0 }, { amp: 0.5, freq: 220, phase: 0 }]);
+  assert.ok(spectrum.includes("M220.0,140V0.0") && spectrum.includes("M110.0,140V105.0"), spectrum);
+});
