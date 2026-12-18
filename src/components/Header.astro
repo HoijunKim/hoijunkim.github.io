@@ -3,6 +3,7 @@ import Mark from "./Mark.astro";
 import Icon from "./Icon.astro";
 const path = Astro.url.pathname;
 const onBlog = path.startsWith("/blog");
+const writing = path.startsWith("/blog/en/") ? "/blog/en/" : "/blog/";
 ---
 
 <header class="bar">
@@ -10,7 +11,7 @@ const onBlog = path.startsWith("/blog");
     <a class="mark" href="/" aria-label="Hoijun Kim - home"><Mark size={25} /></a>
     <nav class="nav" lang="en" aria-label="Sections">
       <a href="/" class:list={[{ here: !onBlog }]} aria-current={!onBlog ? "page" : undefined}>work</a>
-      <a href="/blog/" class:list={[{ here: onBlog }]} aria-current={onBlog ? "page" : undefined}>writing</a>
+      <a href={writing} class:list={[{ here: onBlog }]} aria-current={onBlog ? "page" : undefined}>writing</a>
     </nav>
     <div class="bar-links" lang="en">
       <a class="icon-btn" href="https://github.com/hoijunkim" aria-label="GitHub" rel="me"><Icon name="github" /></a>

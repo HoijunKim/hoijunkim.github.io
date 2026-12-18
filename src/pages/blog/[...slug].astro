@@ -26,6 +26,14 @@ const alternates: [string, string][] = twin
   : [];
 
 const run = post.data.series ? seriesOf(post.data.series.id) : undefined;
+// an English page points back at the English index and series, a translation at
+// the English names of its series
+const writing = post.data.lang === "en" ? "/blog/en/" : "/blog/";
+const runHref = post.data.series
+  ? `/blog/${isTranslation(post) ? "en/" : ""}series/${post.data.series.id}/`
+  : undefined;
+const runName = run && (isTranslation(post) ? run.en.name : run.name);
+const runLang = run && (isTranslation(post) ? "en" : run.lang);
 const parts = post.data.series ? partsOf(all, post.data.series.id) : [];
 const at = parts.findIndex((p) => p.id === baseId(post));
 // keep the reader in the language they are reading, when that part exists
@@ -68,7 +76,7 @@ const schema = {
   <article class="post wrap">
     <header>
       <div class="head-row">
-        <a class="back" href="/blog/" lang="en"><Icon name="arrow" size={13} /> writing</a>
+        <a class="back" href={writing} lang="en"><Icon name="arrow" size={13} /> writing</a>
         {there && (
           <a class="lang-switch" href={there} lang="en" hreflang={twin!.data.lang}>
             {twin!.data.lang === "en" ? "Read in English" : "한국어로 읽기"}
@@ -76,8 +84,8 @@ const schema = {
         )}
       </div>
       {run && (
-        <a class="run" href={`/blog/series/${post.data.series!.id}/`}>
-          <span class="run-name">{run.name}</span>
+        <a class="run" href={runHref}>
+          <span class="run-name" lang={runLang}>{runName}</span>
           <span class="run-part" lang="en">part {post.data.series!.part} of {parts.length}</span>
         </a>
       )}
@@ -124,7 +132,7 @@ const schema = {
     )}
 
     <footer class="post-foot" lang="en">
-      <a class="btn sm" href={run ? `/blog/series/${post.data.series!.id}/` : "/blog/"}>
+      <a class="btn sm" href={runHref ?? writing}>
         {run ? "All parts" : "More posts"}
       </a>
       <a class="btn sm" href="/rss.xml">RSS</a>

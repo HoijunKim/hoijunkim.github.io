@@ -4,9 +4,9 @@ import Board from "../components/Board.astro";
 import HeroFigure from "../components/HeroFigure.astro";
 import Icon from "../components/Icon.astro";
 import { profile, work } from "../data/work";
-import { posts, fmtDate } from "../lib/posts";
+import { posts, originals, fmtDate } from "../lib/posts";
 
-const recent = (await posts()).slice(0, 3);
+const recent = originals(await posts()).slice(0, 3);
 
 const schema = {
   "@context": "https://schema.org",
@@ -15,14 +15,14 @@ const schema = {
   jobTitle: profile.role,
   url: "https://hoijunkim.github.io/",
   sameAs: [profile.links.github],
-  knowsAbout: ["Go", "Wails", "developer tools", "data engineering"],
+  knowsAbout: ["Go", "Wails", "developer tools", "data engineering", "deep learning"],
   makesOffer: work.map((p) => ({
     "@type": "Offer",
     itemOffered: {
       "@type": "SoftwareApplication",
       name: p.name,
       applicationCategory: "DeveloperApplication",
-      operatingSystem: "Windows, macOS, Linux",
+      operatingSystem: p.platforms.join(", "),
       softwareVersion: p.version,
       url: p.links.site,
       description: p.summary,
@@ -33,22 +33,23 @@ const schema = {
 
 <Base
   title="Hoijun Kim - software engineer"
-  description="Hoijun Kim - software engineer. I turn work that usually needs a query language into something you can see and click. Creator of shape and fleet."
+  description="Hoijun Kim, software engineer. Desktop tools that show what is inside a data file or a set of git repos, and guides that draw how deep learning works."
   type="profile"
-  imageAlt="Hoijun Kim - software engineer. Work that usually needs a query language, turned into something you can see and click."
   schema={schema}
 >
   <section class="hero wrap">
     <div class="hero-text">
       <p class="label rise">{profile.name} &middot; {profile.role}</p>
       <h1 class="rise">
-        Work that usually needs a <span class="q">query language</span>, turned into
-        something you can <span class="yes">see and click</span>.
+        What a data file, a pile of git repos or a tensor in memory actually holds, put where
+        you can <span class="yes">see it</span>.
       </h1>
       <p class="lede rise">
-        Two desktop tools so far. Each one takes something you would normally open a terminal
-        to inspect - a data file you have never seen, a directory full of git repos - and puts
-        it on screen, where you can point at it.
+        shape shows the rows really inside a data file, and the query your clicks wrote; fleet
+        shows every git repo you have on one board. The writing does the same for deep
+        learning - memory layouts, gradients, attention weights, drawn and measured. gifly and
+        flip handle two chores I got tired of doing by hand: turning a clip into a GIF, and a
+        paged document into a PDF.
       </p>
       <div class="actions rise">
         <a class="btn" href={profile.links.github} rel="me"><Icon name="github" size={15} /> GitHub</a>
@@ -80,15 +81,6 @@ const schema = {
     </section>
   )}
 
-  <section class="about wrap rise">
-    <div class="sec-head"><h2 class="label">Now</h2></div>
-    <p class="about-text">
-      Building <b>fleet</b> towards a first stable release, and teaching <b>shape</b> to open
-      files bigger than memory. Both are Go with a web front end in a native window, both are
-      free for noncommercial use, and both exist because I got tired of typing the same query
-      to answer the same question.
-    </p>
-  </section>
 </Base>
 
 <style>
@@ -101,13 +93,6 @@ const schema = {
     margin: 16px 0 0; max-width: 23ch;
     font-size: clamp(2.05rem, 4.2vw, 3rem); font-weight: 600;
     line-height: 1.16; letter-spacing: -0.021em; text-wrap: balance;
-  }
-  h1 .q {
-    font-family: var(--mono); font-weight: 400; font-size: 0.78em;
-    letter-spacing: -0.02em; line-height: 1;
-    color: var(--ink-2); background: var(--surface-2);
-    border: 1px solid var(--line); border-radius: 6px;
-    padding: 0.09em 0.24em; margin-right: -0.06em; white-space: nowrap;
   }
   h1 .yes { box-shadow: inset 0 -0.14em 0 var(--accent); }
   .lede { margin: 24px 0 0; max-width: 54ch; font-size: 1.06rem; color: var(--ink-2); }
@@ -144,13 +129,8 @@ const schema = {
     border: 1px solid var(--accent); border-radius: 4px; padding: 0 5px;
   }
 
-  .about { margin-top: clamp(56px, 9vw, 88px); }
-  .about-text { margin: 18px 0 0; max-width: 62ch; color: var(--ink-2); }
-  .about-text b { color: var(--ink); font-weight: 600; }
-
   @media (max-width: 940px) {
     .hero { grid-template-columns: minmax(0, 1fr); gap: 34px; }
-    .hero-fig { order: -1; }
   }
   @media (max-width: 520px) {
     .posts a { flex-wrap: wrap; gap: 4px 12px; }

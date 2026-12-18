@@ -1,0 +1,18 @@
+---
+import SeriesIndex from "../../../../components/SeriesIndex.astro";
+import { posts, partsOf, inEnglish } from "../../../../lib/posts";
+import { series as allSeries } from "../../../../data/series";
+
+// Every series gets an English index; a part with no translation is listed in Korean.
+export async function getStaticPaths() {
+  const all = await posts();
+  return Object.keys(allSeries)
+    .map((id) => ({ id, parts: partsOf(all, id).map((p) => inEnglish(p, all) ?? p) }))
+    .filter((s) => s.parts.length)
+    .map((s) => ({ params: { id: s.id }, props: { id: s.id, parts: s.parts } }));
+}
+
+const { id, parts } = Astro.props;
+---
+
+<SeriesIndex id={id} parts={parts} lang="en" />

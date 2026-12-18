@@ -31,6 +31,10 @@ export function alternateOf(post: Post, all: Post[]): Post | undefined {
   return all.find((p) => p.id === wanted);
 }
 
+/** the post as an English reader gets it: itself if it is English, else its translation */
+export const inEnglish = (p: Post, all: Post[]) =>
+  p.data.lang === "en" ? p : all.find((q) => q.id === `en/${baseId(p)}`);
+
 /** what the listings show: originals only, never both halves of a pair */
 export const originals = (all: Post[]) => all.filter((p) => !isTranslation(p));
 
@@ -41,16 +45,19 @@ export function partsOf(all: Post[], id: string): Post[] {
     .sort((a, b) => a.data.series!.part - b.data.series!.part);
 }
 
-/** every series that has at least one post, newest first by its latest part */
+/**
+ * every series that has at least one post, in the order they were started: the
+ * later series build on the first, so a new reader should meet it first
+ */
 export function seriesIndex(all: Post[]) {
   const ids = [...new Set(originals(all).map((p) => p.data.series?.id).filter(Boolean) as string[])];
   return ids
     .map((id) => ({ id, meta: seriesOf(id)!, parts: partsOf(all, id) }))
     .filter((s) => s.meta && s.parts.length)
-    .sort((a, b) => latest(b.parts) - latest(a.parts));
+    .sort((a, b) => started(a.parts) - started(b.parts));
 }
 
-const latest = (parts: Post[]) => Math.max(...parts.map((p) => p.data.date.valueOf()));
+const started = (parts: Post[]) => Math.min(...parts.map((p) => p.data.date.valueOf()));
 
 export const KIND_LABEL: Record<string, string> = {
   log: "log",

@@ -44,6 +44,18 @@ bytes, to move across one column skip 4**. Sixteen is 4 bytes times 4 columns.
 That is the whole of it. `reshape` touched no values. It wrote down two
 different numbers, which is why `shares_memory` is True.
 
+Both read the same buffer, so a change made through one shows up in the other.
+
+```python
+b[0, 0] = 100
+print(a[0])      # 100
+b[0, 0] = 0      # put it back for the examples below
+```
+
+```
+100
+```
+
 <figure class="fig">
 <svg viewBox="0 0 460 214" role="img" aria-label="Twelve values in one row, read at two different strides out of the same buffer">
   <g class="guide"><line x1="19" y1="54" x2="19" y2="204"/><line x1="57" y1="54" x2="57" y2="204"/><line x1="95" y1="54" x2="95" y2="204"/><line x1="133" y1="54" x2="133" y2="204"/><line x1="171" y1="54" x2="171" y2="204"/><line x1="209" y1="54" x2="209" y2="204"/><line x1="247" y1="54" x2="247" y2="204"/><line x1="285" y1="54" x2="285" y2="204"/><line x1="323" y1="54" x2="323" y2="204"/><line x1="361" y1="54" x2="361" y2="204"/><line x1="399" y1="54" x2="399" y2="204"/><line x1="437" y1="54" x2="437" y2="204"/></g>
@@ -74,7 +86,7 @@ different numbers, which is why `shares_memory` is True.
   <g class="row-lbl">
     <text x="76" y="122">row 0</text><text x="228" y="122">row 1</text><text x="380" y="122">row 2</text>
   </g>
-  <text class="cap" x="0" y="158">b.T, strides (4, 16) - the two numbers swapped</text>
+  <text class="cap" x="0" y="150">b.T, strides (4, 16) - the two numbers swapped</text>
   <g class="hop c">
     <path d="M 19 162 L 171 162 L 323 162"/><circle cx="19" cy="162" r="3.2"/><circle cx="171" cy="162" r="3.2"/><circle cx="323" cy="162" r="3.2"/>
     <path d="M 57 174 L 209 174 L 361 174"/><circle cx="57" cy="174" r="3.2"/><circle cx="209" cy="174" r="3.2"/><circle cx="361" cy="174" r="3.2"/>
@@ -104,6 +116,10 @@ True
 as the transposed matrix. Transposing a million-by-million matrix costs exactly
 the same.
 
+The same shape is not the same array. `b.reshape(4, 3)` is also `(4, 3)`, but its
+strides are `(12, 4)`, so its first row is `0, 1, 2`; the first row of `b.T` is
+`0, 4, 8`. Both are free. They read the buffer by different rules.
+
 Address arithmetic is one line.
 
 ```
@@ -124,7 +140,9 @@ print(2 * b.strides[0] + 1 * b.strides[1])        # 36
 ```
 
 Indexing is two multiplications and an addition. Slicing is the same: `b[:, 1:3]`
-moves the starting offset and inherits the strides untouched.
+moves the starting offset and inherits the strides untouched. Step through it,
+as in `b[:, ::2]`, and the step multiplies into the stride, giving `(16, 8)` - still
+no copy.
 
 ## When it is not free
 
@@ -150,10 +168,20 @@ This is what that message in a deep-learning framework is about. In the same
 situation PyTorch refuses with `view size is not compatible with input tensor's
 size and stride`. `view` promises to do only what a stride change can do;
 `reshape` will fall back to copying. The two names exist because of performance.
+One difference: PyTorch's `stride()` counts elements, not bytes. The same `(3, 4)`
+tensor reports `(4, 1)`, not `(16, 4)`.
+
+A copy is not always a loss, either. In a large array laid out like `c`, the
+elements of one row sit far apart, so reading along a row jumps to a new cache line
+at every step and never uses the neighbours that came in with it. Copy it once with
+`.contiguous()` (`np.ascontiguousarray` in NumPy) and from then on memory is read
+front to back. The more often the same array is scanned, the sooner that one copy
+pays for itself.
 
 The difference between `ravel` and `flatten` is the same line: `ravel` returns a
-view where it can, `flatten` always copies. Above, `c` is non-contiguous, so
-both copied.
+view where it can, `flatten` always copies. Above, `c` is not contiguous in C
+(row-major) order, so both copied. It is contiguous in column-major order, so
+`c.ravel(order='F')` returns a view with no copy.
 
 ## Broadcasting is a stride of zero
 
@@ -171,8 +199,23 @@ print(np.broadcast_to(e, (4, 2, 3)).strides)
 
 The first axis has stride **0**. "Moving one step along that axis leaves the
 address unchanged", so the same six values are read four times. No copy.
-Broadcasting is fast not because of a clever algorithm but because someone
+Broadcasting costs no memory not because of a clever algorithm but because someone
 wrote down a zero.
+
+What `broadcast_to` returns is this view with changed strides. New memory goes to
+whatever you compute from that view.
+
+```python
+f = np.broadcast_to(e, (4, 2, 3))
+g = f + 1
+print(np.shares_memory(e, f), np.shares_memory(e, g), g.nbytes)
+```
+
+```
+True False 96
+```
+
+`f` reads the six slots of `e` as they are; `g` takes 24 new slots, 96 bytes.
 
 ## So
 
@@ -182,7 +225,7 @@ it**. Hold that picture and the following are all the same story.
 - why `reshape`, `transpose` and slicing return instantly
 - why some operations refuse, complaining about contiguity
 - why one call to `.contiguous()` makes what follows faster
-- why broadcasting costs no memory
+- why broadcasting costs no memory to stretch its inputs
 
 The next part looks at loss rather than values. It draws the loss surface of a
 two-parameter problem and follows exactly what steps gradient descent takes

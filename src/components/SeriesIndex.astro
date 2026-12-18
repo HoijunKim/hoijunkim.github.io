@@ -1,0 +1,126 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "./Icon.astro";
+import { fmtDate, type Post } from "../lib/posts";
+import { series as allSeries } from "../data/series";
+
+export interface Props {
+  id: string;
+  /** the parts in reading order, each already in the language of this index */
+  parts: Post[];
+  /** "en" is the English index of the series; anything else is the original */
+  lang: "ko" | "en";
+}
+
+const { id, parts, lang } = Astro.props;
+const en = lang === "en";
+const meta = allSeries[id]!;
+const text = en ? meta.en : meta;
+const textLang = en ? "en" : meta.lang;
+const here = `/blog/${en ? "en/" : ""}series/${id}/`;
+const live = parts.filter((p) => !p.data.draft);
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Collection",
+  name: text.name,
+  description: text.description,
+  inLanguage: textLang,
+  url: `https://hoijunkim.github.io${here}`,
+  hasPart: live.map((p) => ({
+    "@type": "BlogPosting",
+    headline: p.data.title,
+    position: p.data.series!.part,
+    datePublished: p.data.date.toISOString(),
+    url: `https://hoijunkim.github.io/blog/${p.id}/`,
+  })),
+};
+---
+
+<Base
+  title={`${text.name} - Hoijun Kim`}
+  description={text.description}
+  lang={textLang}
+  schema={schema}
+  alternates={[[meta.lang, `/blog/series/${id}/`], ["en", `/blog/en/series/${id}/`]]}
+>
+  <section class="head wrap">
+    <a class="back" href={en ? "/blog/en/" : "/blog/"} lang="en"><Icon name="arrow" size={13} /> writing</a>
+    <p class="label" lang="en">Series &middot; {live.length} part{live.length === 1 ? "" : "s"}</p>
+    <h1>{text.name}</h1>
+    <p class="lede">{text.description}</p>
+    <p class="who"><span class="who-label" lang="en">Assumed</span> {text.audience}</p>
+  </section>
+
+  <ol class="parts wrap">
+    {parts.map((p) => (
+      <li class="rise">
+        <a href={`/blog/${p.id}/`}>
+          <span class="n" lang="en">{String(p.data.series!.part).padStart(2, "0")}</span>
+          <span class="body" lang={p.data.lang}>
+            <span class="part-title">{p.data.title}{p.data.draft && <span class="d" lang="en">draft</span>}</span>
+            <span class="s">{p.data.description}</span>
+          </span>
+          <time datetime={p.data.date.toISOString()} lang="en">{fmtDate(p.data.date)}</time>
+        </a>
+      </li>
+    ))}
+  </ol>
+</Base>
+
+<style>
+  .head { padding-top: clamp(36px, 7vw, 76px); max-width: 760px; }
+  .back {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+  .back :global(svg) { transform: rotate(180deg); }
+  .back:hover { color: var(--accent); }
+  .label { margin: 18px 0 0; }
+  h1 {
+    margin: 12px 0 0; font-size: clamp(1.9rem, 4.2vw, 2.6rem); font-weight: 600;
+    line-height: 1.18; letter-spacing: -0.02em; text-wrap: balance;
+  }
+  .lede { margin: 18px 0 0; max-width: 60ch; color: var(--ink-2); font-size: 1.04rem; }
+  .who {
+    margin: 20px 0 0; max-width: 60ch; padding: 12px 16px;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+    font-size: 0.95rem; color: var(--ink-2);
+  }
+  .who-label {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent); margin-right: 8px;
+  }
+
+  .parts {
+    list-style: none; margin: clamp(34px, 6vw, 56px) auto 0; padding-inline: 28px;
+    max-width: 760px; border-top: 1px solid var(--line);
+  }
+  .parts li { border-bottom: 1px solid var(--line); }
+  .parts a {
+    display: flex; align-items: baseline; gap: 18px; padding: 20px 14px;
+    margin-inline: -14px; border-radius: 10px; transition: background .15s;
+  }
+  .parts a:hover { background: var(--surface-2); }
+  .n {
+    font-family: var(--mono); font-size: 13px; color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .part-title { font-weight: 600; }
+  .parts a:hover .part-title { text-decoration: underline; text-underline-offset: 4px; }
+  .s { color: var(--ink-2); font-size: 0.95rem; }
+  .d {
+    font-family: var(--mono); font-size: 10.5px; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--paper); background: var(--muted);
+    border-radius: 4px; padding: 1px 6px; margin-left: 8px;
+  }
+  time {
+    margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--muted);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  @media (max-width: 560px) {
+    .parts a { flex-wrap: wrap; gap: 8px 14px; }
+    time { margin-left: 0; }
+  }
+</style>
