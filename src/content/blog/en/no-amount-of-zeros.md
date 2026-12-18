@@ -70,7 +70,7 @@ the smallest by magnitude against cutting at random.
 <text class="lbl ok" x="316.7" y="178.6" text-anchor="middle">cut by magnitude</text>
 <text class="lbl bad" x="187.3" y="119.0" text-anchor="middle">cut at random</text>
 </svg>
-<figcaption>Validation loss against sparsity. Cutting by magnitude holds within a tenth through 30%; cutting at random is already worse than the bigram at 5%. The two horizontal lines are part one's bigram and the untrained ln(100).</figcaption>
+<figcaption>Validation loss against sparsity. Cutting by magnitude holds within a tenth through 30%; cutting at random is already worse than the bigram at 5%. The two horizontal lines are the bigram from part thirteen of the first series and the untrained ln(100).</figcaption>
 </figure>
 
 ```
@@ -95,7 +95,7 @@ Looking at the random side more finely shows how fast it goes.
 20%   4.2955
 ```
 
-At `5%` it is `3.1419`, already worse than part one's bigram at `2.6501`, and by
+At `5%` it is `3.1419`, already worse than the bigram from part thirteen of the first series at `2.6501`, and by
 `20%` it is `4.2955`, up against the untrained `4.6052`. **Delete one weight in
 twenty at random and the model is worse than counting the previous character.**
 

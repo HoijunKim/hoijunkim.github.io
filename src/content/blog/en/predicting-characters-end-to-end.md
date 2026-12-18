@@ -138,9 +138,9 @@ producing **markdown** - backticks, code fences, `**` emphasis, `sqrt(d)`,
 things resembling `dL/dw`.
 
 Honestly, that is not English learned but **the surface of this corpus** learned.
-The corpus is technical markdown, so the shell of it comes first. A number like
-`0.272` is a value actually used in part twelve, and is closer to memorised than
-predicted.
+The corpus is technical markdown, so the shell of it comes first. Further down,
+past what is quoted here, `0.272` turns up. It is a value actually used in part
+twelve, closer to memorised than predicted.
 
 ## Take off the causal mask
 
@@ -201,8 +201,8 @@ everything visible from those positions scores `4.551`, and the three heads scor
 scale is `0.660`, a ratio of `0.145`. Part ten's "the structure only makes
 room" splits like that inside a single block.
 
-In blocks 1 and 2, eleven of the twelve heads peak at distance 1, but broadly,
-between `0.20` and `0.34`. Only block 0's head 2 is sharp.
+Eleven of the twelve heads peak at distance 1. In blocks 1 and 2 the peak is
+broad, between `0.20` and `0.34`. Only block 0's head 2 is sharp.
 
 ## So
 

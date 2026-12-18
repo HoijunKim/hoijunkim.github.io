@@ -5,8 +5,8 @@ date: 2025-07-28
 lang: en
 ---
 
-The line at the top of this site is a claim: work that usually needs a query
-language should be something you can see and click. A page that only *says*
+When this was written, the line at the top of this site was a claim: work that
+usually needs a query language should be something you can see and click. A page that only *says*
 that is a page that does the opposite of what it argues, so the work section
 renders twice from the same data.
 

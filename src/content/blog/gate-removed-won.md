@@ -647,7 +647,7 @@ GRU 는 "LSTM 에서 게이트 하나를 뺀 것" 이 아니라 다르게 짠 �
 <text class="lbl ok" x="438.0" y="100.4" text-anchor="end">GRU z</text>
 <g class="lbl-ax"><text class="cap l" x="300.0" y="232">유닛 (정렬)</text></g>
 </svg>
-<figcaption>왼쪽: LSTM 의 입력 게이트 i 와 1 에서 망각 게이트를 뺀 값이 놓인 자리, 값 131만 개를 24 x 24 칸에 담았다. GRU 처럼 묶여 있다면 점선 위에 몰려야 하는데 사각형 전체에 퍼져 있다. 오른쪽: LSTM 의 망각 게이트와 GRU 의 갱신 게이트에서 나오는 유닛별 반감기. GRU 쪽이 더 짧다.</figcaption>
+<figcaption>왼쪽: LSTM 의 입력 게이트 i 와 1 에서 망각 게이트를 뺀 값이 놓인 자리, 값 133만 개를 24 x 24 칸에 담았다. GRU 처럼 묶여 있다면 점선 위에 몰려야 하는데 사각형 전체에 퍼져 있다. 오른쪽: LSTM 의 망각 게이트와 GRU 의 갱신 게이트에서 나오는 유닛별 반감기. GRU 쪽이 더 짧다.</figcaption>
 </figure>
 
 ```

@@ -204,8 +204,8 @@ parameter model requires storing more than the model itself.
 
 At real scale it is worse. `d=4096`, 32 blocks, `n=8192` in float16 comes to
 `4.0 GB`. This is why current models let several heads share one `K` and `V`
-instead of giving each its own (GQA, MQA) - part ten's price for splitting heads,
-recomputed here.
+instead of giving each its own (GQA, MQA) - the price of splitting heads from part ten of
+the first series, recomputed here.
 
 ## So
 

@@ -58,7 +58,7 @@ draft model is, the output belongs to the target.**
 
 Three drafts, all of them already in this series.
 
-- **bigram**: part one's baseline, a table lookup on the previous character
+- **bigram**: the baseline from part thirteen of the first series, a table lookup on the previous character
 - **8-bit**: part three's weights flattened to int8
 - **4-bit**: part three's, one step from collapse
 

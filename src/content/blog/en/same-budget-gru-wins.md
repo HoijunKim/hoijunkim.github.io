@@ -193,9 +193,6 @@ losing because its view is narrow.
 It is also first to the bottom, at `300` steps. It has the least to learn, so it
 finishes learning first and starts memorising first.
 
-How to widen a receptive field, and whether widening it closes the gap, gets
-measured later in this series.
-
 ## Why this differs from part thirteen
 
 Part thirteen reported the same transformer's best validation as `1.7510`. Here

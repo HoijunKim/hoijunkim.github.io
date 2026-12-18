@@ -21,7 +21,7 @@ Time one training step at batch 32 - forward, backward, clipping - with the
 context from 16 to 128, running all five once per round in a round robin.
 
 <figure class="fig">
-<svg viewBox="0 0 460 322" role="img" aria-label="Above: training time per step from context 16 to 128. All five sit between 74 and 120 milliseconds. Below: the time each takes to reach its own validation minimum, where the transformer alone needs 272 seconds, over twelve times the CNN's">
+<svg viewBox="0 0 460 322" role="img" aria-label="Above: training time per step from context 16 to 128. All five sit between 74 and 120 milliseconds. Below: the time each takes to reach its own validation minimum, where the transformer alone needs 273 seconds, over twelve times the CNN's">
 <text class="ttl2 l" x="18.0" y="16">time for one training step</text>
 <g class="axis">
 <line x1="76.0" y1="123.7" x2="300.0" y2="123.7"/>

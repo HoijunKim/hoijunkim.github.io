@@ -36,7 +36,7 @@ attention - but editing the HTML by hand without a build is no longer possible.
 And a subset is valid only for its own post. Read several in a row and each one
 fetches a new font. Once there are dozens of posts it would be better to fetch a
 shared subset of the 2,350 common syllables first and fill in the rest per post.
-With two posts that optimisation is premature.
+With two posts at the time of writing, that optimisation was premature.
 
 ## Choosing the face
 

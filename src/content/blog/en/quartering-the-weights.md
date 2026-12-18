@@ -103,7 +103,7 @@ bits   one scale per matrix   one scale per channel
 ```
 
 Through `6` bits it is still a second-decimal conversation. At `4` it separates to
-`2.36` and at `3` it collapses to `3.44`. Part one's bigram scored `2.6501`, so
+`2.36` and at `3` it collapses to `3.44`. The bigram from part thirteen of the first series scored `2.6501`, so
 **a four-bit model is barely better than counting the previous character**.
 
 ## At two bits it inverts

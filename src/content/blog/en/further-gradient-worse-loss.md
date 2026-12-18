@@ -184,7 +184,8 @@ Separating out the identity path the textbook talks about might look different.
 
 And whether `b = 2` hurt because of the reach or because the state saturates
 early in training is not distinguished here. Telling those apart means pulling
-the gate values out directly, which is the next part.
+the gate values out directly. Part two pulled them out of the default-bias model
+only; the `b = 2` models were not measured.
 
 ## So
 

@@ -32,7 +32,7 @@ window W    validation loss
     full             2.0272
 ```
 
-`W=16` gives `2.2905`. Better than part one's bigram at `2.6501`, but well adrift
+`W=16` gives `2.2905`. Better than the bigram from part thirteen of the first series at `2.6501`, but well adrift
 of the full cache's `2.0272`.
 
 ## Keeping a few from the beginning

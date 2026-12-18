@@ -104,7 +104,7 @@ The culprit is the weight scale. `0.01 x sqrt(256) = 0.16` is the per-layer
 factor, and the forward signal shrinks by a measured 0.160 per layer. The
 backward signal shrinks by the same 0.16 travelling the other way. Because both
 directions decay at the same rate, every layer's weight gradient is
-`|input| x |backward signal|`, which lands on `0.16^20` regardless of the layer.
+`|input| x |backward signal|`, which lands on `0.16^19` regardless of the layer.
 That symmetry is the flat line in the figure.
 
 ## Too large: every layer a different world

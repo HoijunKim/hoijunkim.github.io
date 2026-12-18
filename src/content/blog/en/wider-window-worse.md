@@ -38,7 +38,7 @@ k5 dilated 1-8       171     639,273        61         61
 k5 dilated 1-16      153     635,763       125        125
 ```
 
-All five agree to the character. This is what part four meant by "not in the
+All five agree to the character. This is the property part eight later states as "not in the
 graph means no gradient, not a small one".
 
 ## Three ways to widen

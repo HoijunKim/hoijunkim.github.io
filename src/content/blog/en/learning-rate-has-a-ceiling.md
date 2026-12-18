@@ -64,7 +64,7 @@ step 5: w=1.7171 b=0.5371 loss=0.2232
 ```
 
 The first step dwarfs the rest: the loss falls from 27.25 to 0.96. After that it
-looks stopped - five steps move it from 0.2478 to 0.2232, about one percent.
+looks stopped - three steps move it from 0.2478 to 0.2232, about ten percent.
 
 It has not stopped. Two hundred steps from the start reach `w=1.8904`,
 `b=0.0284`, loss `0.1751`, which is essentially the minimum. **Across the valley

@@ -55,7 +55,7 @@ p = softmax(logits / T)
 ```
 
 Small `T` sharpens it, piling mass on the leader; large `T` flattens it. `T=0`
-is greedy and `T=1` is the model untouched. It is the same dial part eight used
+is greedy and `T=1` is the model untouched. It is the same dial the first series used in part eight
 when dividing by `sqrt(d)` to keep the softmax off saturation.
 
 ```
