@@ -54,6 +54,19 @@ export const series: Record<string, Series> = {
       audience: "You have read 'Deep learning, drawn', or you know what a transformer computes.",
     },
   },
+  "fourier-hands-on": {
+    name: "만져 보는 푸리에",
+    description:
+      "값을 직접 바꿔 보며 푸리에 변환을 익힌다. 소리에서 시작해 사진, MRI, 3D 모양까지 - 주파수로 쪼개고, 일부만 남기고, 다시 합친다 - 같은 일을 차원만 바꿔 본다.",
+    audience: "고등학교 수학이면 된다. 복소수와 적분은 필요한 자리에서 그림으로 짚는다.",
+    lang: "ko",
+    en: {
+      name: "Fourier, hands on",
+      description:
+        "Learning the Fourier transform by changing the numbers yourself. From sound to photographs, MRI and 3D shapes - split into frequencies, keep some, add back - the same move, one dimension further each time.",
+      audience: "High-school maths is enough. Complex numbers and integrals are drawn where they are needed.",
+    },
+  },
 };
 
 export const seriesOf = (id: string): Series | undefined => series[id];
