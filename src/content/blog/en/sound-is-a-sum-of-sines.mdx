@@ -1,0 +1,130 @@
+---
+title: "A sound is a sum of sine waves"
+description: "The first meeting with the Fourier transform. Change the amplitude, frequency and phase of three sine waves, hear them, and see that a wave that looks tangled is only three bars in its spectrum."
+date: 2026-12-18
+lang: en
+kind: guide
+series:
+  id: fourier-hands-on
+  part: 1
+---
+import SineMix from "../../../components/fourier/SineMix.astro";
+
+The air in front of a speaker does one thing. It is pushed, and pulled back. A
+microphone measures that pressure tens of thousands of times a second and writes
+it down as one row of numbers. A song and a voice are both that: a row of numbers
+rising and falling over time, and the graph of that row is the waveform.
+
+The same row can be read another way. This series learns that other way, the
+Fourier transform, by changing the numbers yourself. The first part starts with
+the material: the sine wave.
+
+## One bar is one sine wave
+
+Move the sliders below. Watch what gets smaller when the amplitude goes down, and
+what gets tighter when the frequency goes up. Play makes it sound.
+
+<SineMix sines={[{ amp: 1, freq: 440, phase: 0 }]} lang="en" label="The waveform and spectrum of a single 440 Hz sine wave. The spectrum has one bar at 440 Hz">
+Top, the first 20 ms of the wave. Bottom, the amplitude at each frequency. It starts at amplitude 1, frequency 440 Hz.
+</SineMix>
+
+Amplitude is how far the wave swings - how loud it is. Frequency is how many times
+a second it swings - how high it is. 440 Hz swings 440 times a second, `8.8` times
+in 20 ms. It is the A4 instruments tune to.
+
+The lower picture is simpler. However tight the wave, **one bar** stands there.
+Where the bar stands is the frequency, and its height is the amplitude, so taking
+the amplitude to `0.5` halves the bar and raising the frequency moves it right.
+
+That picture, the amplitude at each frequency, is called the spectrum.
+
+## Add three, and only the wave gets complicated
+
+Now three sine waves are added: 220 Hz at amplitude 1, 440 Hz at `0.5`, 660 Hz at
+`0.25`.
+
+<SineMix sines={[{ amp: 1, freq: 220, phase: 0 }, { amp: 0.5, freq: 440, phase: 0 }, { amp: 0.25, freq: 660, phase: 0 }]} lang="en" label="Three sine waves at 220, 440 and 660 Hz and the waveform of their sum. The spectrum has one bar at each of the three">
+The faint lines are the three parts, the strong line their sum. The spectrum has a bar each at 220, 440 and 660 Hz.
+</SineMix>
+
+The sum no longer looks like a sine wave. The peaks are bent and the highest point
+reaches `1.3876`, and from the wave alone it is hard to say "220, 440 and 660 Hz,
+mixed 1 : 0.5 : 0.25".
+
+The spectrum says exactly that. **Three bars, standing where they were put, as
+tall as they were made.** What was tangled in the wave stands apart in the
+spectrum. Take one part's amplitude to 0 and one bar disappears, while the wave
+becomes the sum of the other two.
+
+Listen, and the three tend to sound like one low note rather than a chord, because
+440 and 660 are whole multiples of 220. A large part of why a piano and a violin
+sound different on the same A is the ratio of amplitudes in these multiples.
+
+## Phase changes the wave, not the spectrum
+
+The third slider is phase. It slides a sine wave along the time axis. In the
+figure above, move part 2's phase to 90°.
+
+The wave changes visibly - its highest point drops from `1.3876` to `1` and its lowest sits at `-1.25` - and
+the bars do not move. This spectrum records **only the amplitude** at each
+frequency. A way to hold the phase as well comes in part three.
+
+Play it at 0° and at 90° in turn. The wave changed that much; judge for yourself
+how much the sound did.
+
+## Why the bars are clean
+
+The spectrum in these figures measures one second and cuts it into bins 1 Hz
+apart. The sliders move the frequency in steps of 10 Hz, so a bar always lands
+exactly on one bin.
+
+A frequency that falls between bins is different. One 215.5 Hz sine wave measured
+the same way spreads over `65` bins, and the tallest of them is not 1 but
+`0.6374`. Why it spreads, and how to make it spread less, is part six.
+
+## Try it
+
+The same thing in NumPy: one second of the three sine waves, and `np.fft.rfft` for
+the spectrum.
+
+```python
+import numpy as np
+
+fs = 8192                      # 8192 samples a second
+t = np.arange(fs) / fs         # one second of them
+x = (1.00 * np.sin(2 * np.pi * 220 * t)
+   + 0.50 * np.sin(2 * np.pi * 440 * t)
+   + 0.25 * np.sin(2 * np.pi * 660 * t))
+
+X = np.fft.rfft(x)
+amp = np.abs(X) * 2 / len(x)   # scaled to sine amplitudes
+peaks = np.flatnonzero(amp > 1e-6)
+for k in peaks:
+    print(f"{k:4d} Hz  {amp[k]:.4f}")
+print(len(peaks), "of", len(amp), "bins are not zero")
+```
+
+```
+ 220 Hz  1.0000
+ 440 Hz  0.5000
+ 660 Hz  0.2500
+3 of 4097 bins are not zero
+```
+
+8192 numbers went in and 4097 bins came out, three of them not zero: at 220, 440
+and 660, holding the amplitudes that were put in. `rfft` is a fast way to compute
+the Fourier transform (an FFT). What it does inside is opened in parts three and
+four.
+
+## So
+
+- A sound is one row of numbers rising and falling over time, and a sine wave is
+  fixed by its amplitude, frequency and phase
+- Add sine waves and the wave soon becomes hard to read, but the spectrum shows
+  each part as one bar
+- An amplitude spectrum holds no phase. Moving a phase by 90° takes the highest
+  point of the wave from `1.3876` to `1` and leaves the bars where they were
+- One line, `np.fft.rfft`, turns a wave into its spectrum
+
+The next part goes the other way: whether a square wave, all corners, can be built
+by adding sine waves, stacking them one at a time.
