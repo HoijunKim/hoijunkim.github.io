@@ -7,7 +7,8 @@
     "build": "astro build && python tools/post-build.py",
     "preview": "astro preview",
     "check": "astro check",
-    "check:fonts": "python tools/check-fonts.py"
+    "check:fonts": "python tools/check-fonts.py",
+    "test": "node --experimental-strip-types --test src/lib/fourier/fourier.test.ts"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.12",

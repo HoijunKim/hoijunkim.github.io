@@ -35,6 +35,9 @@ jobs:
 
       - run: npm ci
 
+      # the FFT and the paths the Fourier figures draw from
+      - run: npm test
+
       - run: pip install "fonttools[woff]" pillow
 
       # ~5 MB of TrueType that never ships: the Korean faces the subsetter cuts
