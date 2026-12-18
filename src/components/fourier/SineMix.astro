@@ -1,0 +1,168 @@
+---
+/**
+ * Up to three sines you can drag and hear, drawn as one wave and as their
+ * spectrum. The first picture is rendered here, at build time, from the same
+ * functions the browser uses to redraw it - so with no script the reader still
+ * gets the figure, just not the sliders.
+ */
+import { sineMixPaths, SPECTRUM } from "../../lib/fourier/sine-mix.ts";
+import type { Sine } from "../../lib/fourier/sines.ts";
+
+export interface Props {
+  /** one to three; phase in radians */
+  sines: Sine[];
+  lang: "ko" | "en";
+  /** what the wave shows, for a screen reader */
+  label: string;
+}
+
+const { sines, lang, label } = Astro.props;
+const t = lang === "ko"
+  ? { amp: "진폭", freq: "주파수", phase: "위상", part: "성분", play: "재생", wave: "파형, 처음 20 ms", spectrum: "스펙트럼", specLabel: "주파수별 진폭, 0 에서 1200 Hz" }
+  : { amp: "amplitude", freq: "frequency", phase: "phase", part: "part", play: "play", wave: "wave, first 20 ms", spectrum: "spectrum", specLabel: "amplitude at each frequency, 0 to 1200 Hz" };
+const p = sineMixPaths(sines);
+const deg = (r: number) => Math.round((r * 180) / Math.PI);
+---
+
+<sine-mix data-sines={JSON.stringify(sines)}>
+  <figure class="fig">
+    <p class="head" lang={lang}>{t.wave}</p>
+    <svg viewBox="0 0 600 200" role="img" aria-label={label}>
+      <line class="axis" x1="0" y1="100" x2="600" y2="100" />
+      {p.parts.map((d) => <path class="part" d={d} />)}
+      <path class="sum" d={p.sum} />
+    </svg>
+
+    <p class="head spec-head" lang={lang}>{t.spectrum}</p>
+    <svg viewBox={`0 0 600 ${SPECTRUM.h}`} role="img" aria-label={t.specLabel}>
+      <line class="axis" x1="0" y1={SPECTRUM.h} x2="600" y2={SPECTRUM.h} />
+      <path class="spike" d={p.spectrum} />
+    </svg>
+    <div class="hz" lang="en"><span>0 Hz</span><span>600 Hz</span><span>1200 Hz</span></div>
+
+    <div class="controls">
+      {sines.map((s, i) => (
+        <fieldset>
+          {sines.length > 1 && <legend lang={lang}>{t.part} {i + 1}</legend>}
+          <label>
+            <span lang={lang}>{t.amp}</span><output>{s.amp.toFixed(2)}</output>
+            <input type="range" name="amp" data-i={i} min="0" max="1" step="0.05" value={s.amp} />
+          </label>
+          <label>
+            <span lang={lang}>{t.freq}</span><output>{s.freq} Hz</output>
+            <input type="range" name="freq" data-i={i} min="100" max="1000" step="10" value={s.freq} />
+          </label>
+          <label>
+            <span lang={lang}>{t.phase}</span><output>{deg(s.phase)}°</output>
+            <input type="range" name="phase" data-i={i} min="0" max="360" step="15" value={deg(s.phase)} />
+          </label>
+        </fieldset>
+      ))}
+      <button type="button" class="play"><span aria-hidden="true">▶</span> <span lang={lang}>{t.play}</span></button>
+    </div>
+
+    <figcaption><slot /></figcaption>
+  </figure>
+</sine-mix>
+
+<script>
+  import { sineMixPaths } from "../../lib/fourier/sine-mix.ts";
+  import { sumOfSines, type Sine } from "../../lib/fourier/sines.ts";
+
+  const shown = (name: string, v: number) =>
+    name === "amp" ? v.toFixed(2) : name === "freq" ? `${v} Hz` : `${v}°`;
+
+  class SineMix extends HTMLElement {
+    sines: Sine[] = [];
+    frame = 0;
+    ctx?: AudioContext;
+    src?: AudioBufferSourceNode;
+
+    connectedCallback() {
+      this.sines = JSON.parse(this.dataset.sines!);
+      this.addEventListener("input", (e) => {
+        const el = e.target as HTMLInputElement;
+        const v = Number(el.value);
+        const s = this.sines[Number(el.dataset.i)];
+        if (el.name === "amp") s.amp = v;
+        else if (el.name === "freq") s.freq = v;
+        else s.phase = (v * Math.PI) / 180;
+        el.parentElement!.querySelector("output")!.textContent = shown(el.name, v);
+        cancelAnimationFrame(this.frame);
+        this.frame = requestAnimationFrame(() => this.draw());
+      });
+      this.querySelector(".play")!.addEventListener("click", () => this.play());
+    }
+
+    draw() {
+      const p = sineMixPaths(this.sines);
+      this.querySelector(".sum")!.setAttribute("d", p.sum);
+      this.querySelectorAll(".part").forEach((el, i) => el.setAttribute("d", p.parts[i]));
+      this.querySelector(".spike")!.setAttribute("d", p.spectrum);
+    }
+
+    /** 1.5 s of the current mix, peak-normalised, quiet, faded at both ends */
+    play() {
+      this.src?.stop();
+      this.src = undefined;
+      const peak = this.sines.reduce((sum, s) => sum + s.amp, 0);
+      if (peak === 0) return;
+      this.ctx ??= new AudioContext();
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      const rate = this.ctx.sampleRate;
+      const n = Math.round(1.5 * rate);
+      const fade = Math.round(0.02 * rate);
+      const x = sumOfSines(this.sines, n, rate);
+      const buf = this.ctx.createBuffer(1, n, rate);
+      const out = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) out[i] = (x[i] / peak) * 0.2 * Math.min(1, i / fade, (n - 1 - i) / fade);
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(this.ctx.destination);
+      src.onended = () => {
+        if (this.src === src) this.src = undefined;
+      };
+      src.start();
+      this.src = src;
+    }
+  }
+
+  customElements.define("sine-mix", SineMix);
+</script>
+
+<style>
+  sine-mix { display: block; }
+  sine-mix:not(:defined) .controls { display: none; }
+
+  .head { margin: 0 0 6px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .spec-head { margin-top: 18px; }
+  .axis { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .part { fill: none; stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .sum {
+    fill: none; stroke: var(--accent); stroke-width: 2;
+    stroke-linejoin: round; vector-effect: non-scaling-stroke;
+  }
+  .spike { stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; }
+  .hz {
+    display: flex; justify-content: space-between; margin-top: 4px;
+    font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+  }
+
+  .controls { display: grid; gap: 14px; margin-top: 18px; }
+  fieldset {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 18px;
+    margin: 0; padding: 0; border: 0; min-width: 0;
+  }
+  legend { padding: 0; margin-bottom: 6px; font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+  label {
+    display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 8px;
+    font-family: var(--mono); font-size: 12px; color: var(--ink-2);
+  }
+  output { color: var(--ink); font-variant-numeric: tabular-nums; }
+  input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); }
+  .play {
+    justify-self: start; padding: 5px 12px; border: 1px solid var(--line-strong); border-radius: 6px;
+    background: var(--surface-2); color: var(--ink); font-family: var(--mono); font-size: 12px; cursor: pointer;
+  }
+  .play:hover { border-color: var(--accent); }
+</style>

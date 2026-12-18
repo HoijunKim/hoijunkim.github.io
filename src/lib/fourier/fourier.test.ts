@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { fft, amplitudes } from "./fft.ts";
 import { sumOfSines } from "./sines.ts";
 import { wavePath, spikePath } from "./paths.ts";
+import { sineMixPaths } from "./sine-mix.ts";
 
 test("fft matches a naive DFT", () => {
   const n = 64;
@@ -56,4 +57,20 @@ test("wavePath maps +yMax to the top and -yMax to the bottom", () => {
 
 test("spikePath draws one line per bin above the floor", () => {
   assert.equal(spikePath([0, 0.5, 0, 1, 0], 8, 10, 1), "M2.0,10V5.0M6.0,10V0.0");
+});
+
+test("sineMixPaths puts a full spike at 220 Hz and a half one at 440 Hz", () => {
+  const { spectrum } = sineMixPaths([{ amp: 1, freq: 220, phase: 0 }, { amp: 0.5, freq: 440, phase: 0 }]);
+  assert.ok(spectrum.includes("M110.0,140V0.0") && spectrum.includes("M220.0,140V70.0"), spectrum);
+});
+
+test("sineMixPaths keeps the wave scale fixed, so a louder sine draws taller", () => {
+  const top = (amp: number) => sineMixPaths([{ amp, freq: 440, phase: Math.PI / 2 }]).sum.split("L")[0];
+  assert.equal(top(1), "M0.0,0.0");
+  assert.equal(top(0.5), "M0.0,50.0");
+});
+
+test("sineMixPaths draws one faint part per sine only when there are several", () => {
+  assert.equal(sineMixPaths([{ amp: 1, freq: 440, phase: 0 }]).parts.length, 0);
+  assert.equal(sineMixPaths([{ amp: 1, freq: 220, phase: 0 }, { amp: 1, freq: 330, phase: 0 }]).parts.length, 2);
 });
