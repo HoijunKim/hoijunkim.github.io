@@ -1,0 +1,26 @@
+/* The live figures of the Fourier series. Each is a custom element drawing
+   into a figure.fig.live; these are the parts they all share. Colours come from
+   the page tokens, as in figure.css, so both themes work. */
+
+.live .head { margin: 0 0 6px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.live .spec-head { margin-top: 18px; }
+.live .axis { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.live .sum {
+  fill: none; stroke: var(--accent); stroke-width: 2;
+  stroke-linejoin: round; vector-effect: non-scaling-stroke;
+}
+.live .spike { stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.live .hz {
+  display: flex; justify-content: space-between; margin-top: 4px;
+  font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+}
+
+.live .controls { display: grid; gap: 14px; margin-top: 18px; }
+.live .play {
+  justify-self: start; padding: 5px 12px; border: 1px solid var(--line-strong); border-radius: 6px;
+  background: var(--surface-2); color: var(--ink); font-family: var(--mono); font-size: 12px; cursor: pointer;
+}
+.live .play:hover { border-color: var(--accent); }
+.live .play:disabled { opacity: 0.6; cursor: progress; }
+/* both labels are in the HTML, so the font subset carries them; the state picks one */
+.live .play:not(.is-on) .on, .live .play.is-on .off { display: none; }

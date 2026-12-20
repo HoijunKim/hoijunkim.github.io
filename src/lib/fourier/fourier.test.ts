@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { fft, amplitudes } from "./fft.ts";
 import { sumOfSines } from "./sines.ts";
 import { wavePath, spikePath } from "./paths.ts";
-import { sineMixPaths } from "./sine-mix.ts";
+import { sineMixPaths, fromKnob, loopSamples } from "./sine-mix.ts";
+import { linearBins, triggered } from "./mic.ts";
 
 test("fft matches a naive DFT", () => {
   const n = 64;
@@ -78,4 +79,54 @@ test("sineMixPaths draws one faint part per sine only when there are several", (
 test("sineMixPaths keeps a doubled bar inside the box when two sines share a frequency", () => {
   const { spectrum } = sineMixPaths([{ amp: 1, freq: 440, phase: 0 }, { amp: 1, freq: 440, phase: 0 }, { amp: 0.5, freq: 220, phase: 0 }]);
   assert.ok(spectrum.includes("M220.0,140V0.0") && spectrum.includes("M110.0,140V105.0"), spectrum);
+});
+
+const near = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);
+
+test("sineMixPaths puts each sine's knob on top of its own bar", () => {
+  const p = sineMixPaths([{ amp: 1, freq: 220, phase: 0 }, { amp: 0.5, freq: 440, phase: 0 }]);
+  assert.deepEqual(p.knobs, [{ x: 110, y: 0 }, { x: 220, y: 70 }]);
+});
+
+test("fromKnob reads a knob back as its sine, even on a doubled bar", () => {
+  const p = sineMixPaths([{ amp: 1, freq: 440, phase: 0 }, { amp: 0.5, freq: 440, phase: 0 }]);
+  const s = fromKnob(p.knobs[1], p.specMax);
+  near(s.freq, 440, 1e-9);
+  near(s.amp, 0.5, 1e-3);
+});
+
+test("loopSamples is 0.1 s that repeats without a seam", () => {
+  const sines = [{ amp: 1, freq: 220, phase: 0.3 }, { amp: 0.5, freq: 990, phase: 0 }];
+  const x = loopSamples(sines, 48000);
+  assert.equal(x.length, 4800);
+  near(x[0], sumOfSines(sines, 4801, 48000)[4800] * (0.2 / sines.length));
+});
+
+test("loopSamples falls back to a whole second when the rate has no tenth", () => {
+  assert.equal(loopSamples([{ amp: 1, freq: 440, phase: 0 }], 11025).length, 11025);
+});
+
+test("loopSamples gets quieter when the amplitude slider does", () => {
+  const peak = (amp: number) => Math.max(...loopSamples([{ amp, freq: 440, phase: 0 }], 48000).map(Math.abs));
+  near(peak(0.5) / peak(1), 0.5, 1e-3);
+});
+
+test("linearBins turns decibels into amplitudes up to the top frequency", () => {
+  const db = new Float32Array(4096).fill(-Infinity);
+  db[10] = -20;
+  const a = linearBins(db, 5, 100);
+  assert.equal(a.length, 21);
+  near(a[10], 0.1);
+  assert.equal(a[0], 0);
+});
+
+test("triggered starts on a rising zero crossing, so the wave holds still", () => {
+  const x = Float32Array.from({ length: 1000 }, (_, i) => Math.sin((2 * Math.PI * i) / 100 + 2));
+  const y = triggered(x, 200);
+  assert.equal(y.length, 200);
+  assert.ok(y[0] >= 0 && y[0] < 0.1 && y[1] > y[0], `${y[0]}, ${y[1]}`);
+});
+
+test("triggered falls back to the start when nothing crosses zero", () => {
+  assert.equal(triggered(new Float32Array(500).fill(0.3), 200).length, 200);
 });

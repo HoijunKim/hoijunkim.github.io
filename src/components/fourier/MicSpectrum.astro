@@ -1,0 +1,158 @@
+---
+/**
+ * The reader's own microphone, drawn the way SineMix draws its sines: 20 ms of
+ * wave, and the amplitude at each frequency, here up to 2000 Hz. Nothing is
+ * drawn until the reader turns it on, and the sound never leaves the browser.
+ */
+import "./live.css";
+
+export interface Props {
+  lang: "ko" | "en";
+}
+
+const { lang } = Astro.props;
+const t = lang === "ko"
+  ? {
+      wave: "마이크 파형, 20 ms", spectrum: "마이크 스펙트럼", on: "마이크 켜기", off: "마이크 끄기",
+      waveLabel: "마이크로 들어온 소리의 파형", specLabel: "마이크로 들어온 소리의 주파수별 진폭, 0 에서 2000 Hz",
+      note: "소리는 이 브라우저 안에서만 처리되고 어디로도 보내거나 저장하지 않는다.",
+      denied: "마이크 권한이 없어 켜지 못했다. 주소창 옆의 사이트 권한에서 허용할 수 있다.",
+      missing: "마이크를 찾지 못했다.",
+      other: "이 브라우저에서는 마이크를 켜지 못했다.",
+    }
+  : {
+      wave: "microphone wave, 20 ms", spectrum: "microphone spectrum", on: "turn the mic on", off: "turn the mic off",
+      waveLabel: "the wave of the sound reaching the microphone", specLabel: "amplitude at each frequency of the sound reaching the microphone, 0 to 2000 Hz",
+      note: "The sound is processed inside this browser only. It is not sent anywhere or stored.",
+      denied: "No permission to use the microphone. It can be allowed in the site settings next to the address bar.",
+      missing: "No microphone was found.",
+      other: "This browser could not turn the microphone on.",
+    };
+---
+
+<mic-spectrum>
+  <figure class="fig live">
+    <p class="head" lang={lang}>{t.wave}</p>
+    <svg viewBox="0 0 600 200" role="img" aria-label={t.waveLabel}>
+      <line class="axis" x1="0" y1="100" x2="600" y2="100" />
+      <path class="sum" d="" />
+    </svg>
+
+    <p class="head spec-head" lang={lang}>{t.spectrum}</p>
+    <svg viewBox="0 0 600 140" role="img" aria-label={t.specLabel}>
+      <line class="axis" x1="0" y1="140" x2="600" y2="140" />
+      <path class="spike" d="" />
+    </svg>
+    <div class="hz" lang="en"><span>0 Hz</span><span>1000 Hz</span><span>2000 Hz</span></div>
+
+    <div class="controls" lang={lang}>
+      <button type="button" class="play">
+        <span class="off"><span aria-hidden="true">●</span> {t.on}</span>
+        <span class="on"><span aria-hidden="true">■</span> {t.off}</span>
+      </button>
+      <p class="note">{t.note}</p>
+      <p class="note err" data-err="denied" hidden>{t.denied}</p>
+      <p class="note err" data-err="missing" hidden>{t.missing}</p>
+      <p class="note err" data-err="other" hidden>{t.other}</p>
+    </div>
+
+    <figcaption><slot /></figcaption>
+  </figure>
+</mic-spectrum>
+
+<script>
+  import { linearBins, triggered } from "../../lib/fourier/mic.ts";
+  import { wavePath, spikePath } from "../../lib/fourier/paths.ts";
+
+  const TOP_HZ = 2000;
+  // ponytail: calibration knobs, not measured on many mics. FLOOR is the
+  // smallest full scale, so room noise stays low when nobody speaks; DECAY is
+  // per frame, so after a loud vowel the scale comes back down in about a second.
+  const FLOOR = { wave: 0.02, spec: 0.002 };
+  const DECAY = 0.97;
+
+  class MicSpectrum extends HTMLElement {
+    stream?: MediaStream;
+    ctx?: AudioContext;
+    source?: MediaStreamAudioSourceNode;
+    frame = 0;
+    max = { ...FLOOR };
+
+    connectedCallback() {
+      const button = this.querySelector<HTMLButtonElement>(".play")!;
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        await (this.stream ? this.stop() : this.start());
+        button.disabled = false;
+        button.classList.toggle("is-on", !!this.stream);
+      });
+    }
+
+    show(err?: string) {
+      this.querySelectorAll<HTMLElement>("[data-err]").forEach((p) => (p.hidden = p.dataset.err !== err));
+    }
+
+    async start() {
+      this.show();
+      // made before the permission prompt, while the click still counts as a
+      // gesture - Safari will not start audio from later code
+      const ctx = (this.ctx ??= new AudioContext());
+      const resumed = ctx.resume();
+      try {
+        // the browser's voice clean-up would shave off the very harmonics we want to see
+        this.stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        });
+      } catch (e) {
+        const name = (e as DOMException).name;
+        this.show(
+          name === "NotAllowedError" || name === "SecurityError" ? "denied"
+          : name === "NotFoundError" || name === "OverconstrainedError" ? "missing" : "other",
+        );
+        return;
+      }
+      await resumed;
+      const an = ctx.createAnalyser();
+      an.fftSize = 8192;
+      an.smoothingTimeConstant = 0.5;
+      this.source = ctx.createMediaStreamSource(this.stream);
+      this.source.connect(an);
+
+      const db = new Float32Array(an.frequencyBinCount);
+      const x = new Float32Array(an.fftSize);
+      const binHz = ctx.sampleRate / an.fftSize;
+      const n = Math.round(ctx.sampleRate * 0.02);
+      const spike = this.querySelector(".spike")!;
+      const sum = this.querySelector(".sum")!;
+      const tick = () => {
+        an.getFloatFrequencyData(db);
+        an.getFloatTimeDomainData(x);
+        const a = linearBins(db, binHz, TOP_HZ);
+        const w = triggered(x, n);
+        this.max.spec = Math.max(FLOOR.spec, this.max.spec * DECAY, ...a);
+        this.max.wave = Math.max(FLOOR.wave, this.max.wave * DECAY, ...w.map(Math.abs));
+        spike.setAttribute("d", spikePath(a, 600, 140, this.max.spec, this.max.spec * 0.005));
+        sum.setAttribute("d", wavePath(w, 600, 200, this.max.wave));
+        this.frame = requestAnimationFrame(tick);
+      };
+      tick();
+    }
+
+    /** the last frame stays on screen, to be looked at */
+    stop() {
+      cancelAnimationFrame(this.frame);
+      this.source?.disconnect();
+      this.stream?.getTracks().forEach((track) => track.stop());
+      this.stream = undefined;
+    }
+  }
+
+  customElements.define("mic-spectrum", MicSpectrum);
+</script>
+
+<style>
+  mic-spectrum { display: block; }
+  mic-spectrum:not(:defined) .controls { display: none; }
+  .note { margin: 0; font-family: var(--mono); font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+  .err { color: var(--ink-2); }
+</style>
