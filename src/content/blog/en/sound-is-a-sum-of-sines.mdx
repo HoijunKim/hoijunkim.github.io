@@ -1,6 +1,6 @@
 ---
 title: "A sound is a sum of sine waves"
-description: "The first meeting with the Fourier transform. Change the amplitude, frequency and phase of three sine waves, hear them, and see that a wave that looks tangled is only three bars in its spectrum."
+description: "The first meeting with the Fourier transform. Change the amplitude, frequency and phase of three sine waves, hear them, and see that a wave that looks tangled is only three bars in its spectrum - then split your own voice into bars with the microphone."
 date: 2026-12-18
 lang: en
 kind: guide
@@ -9,6 +9,7 @@ series:
   part: 1
 ---
 import SineMix from "../../../components/fourier/SineMix.astro";
+import MicSpectrum from "../../../components/fourier/MicSpectrum.astro";
 
 The air in front of a speaker does one thing. It is pushed, and pulled back. A
 microphone measures that pressure tens of thousands of times a second and writes
@@ -22,7 +23,9 @@ the material: the sine wave.
 ## One bar is one sine wave
 
 Move the sliders below. Watch what gets smaller when the amplitude goes down, and
-what gets tighter when the frequency goes up. Play makes it sound.
+what gets tighter when the frequency goes up. Instead of the sliders you can drag the
+dot on top of a spectrum bar: up and down is amplitude, left and right is frequency.
+With play on, the sound follows whatever you move.
 
 <SineMix sines={[{ amp: 1, freq: 440, phase: 0 }]} lang="en" label="The waveform and spectrum of a single 440 Hz sine wave. The spectrum has one bar at 440 Hz">
 Top, the first 20 ms of the wave. Bottom, the amplitude at each frequency. It starts at amplitude 1, frequency 440 Hz.
@@ -69,18 +72,41 @@ The wave changes visibly - its highest point drops from `1.3876` to `1` and its 
 the bars do not move. This spectrum records **only the amplitude** at each
 frequency. A way to hold the phase as well comes in part three.
 
-Play it at 0° and at 90° in turn. The wave changed that much; judge for yourself
-how much the sound did.
+With play on, move the phase between 0° and 90°. The wave changed that much; judge
+for yourself how much the sound did.
+
+## A voice splits into bars too
+
+The figure below draws whatever reaches your microphone, the same way. Turn the mic
+on and hold an "ah".
+
+<MicSpectrum lang="en">
+It draws once the microphone is on. The spectrum runs from 0 to 2000 Hz, and turning the mic off leaves the last frame on screen.
+</MicSpectrum>
+
+A held vowel lines its bars up at nearly equal spacing. That spacing is the pitch of
+the voice (its fundamental frequency), and the bars stand at whole multiples of it -
+the same shape as the 220, 440 and 660 Hz mix above.
+
+Sing higher and the spacing widens. Keep the pitch and change "ah" to "ee", and the
+spacing stays while the heights of the bars change - the same thing that makes two
+instruments sound different on one note.
+
+If you are listening on speakers, leave play on in the figure above and turn the mic
+on: you can see whether bars appear at 220, 440 and 660 Hz. The bars of a voice are
+not thin like the sine figures' but spread sideways, and one reason is in the next
+section.
 
 ## Why the bars are clean
 
-The spectrum in these figures measures one second and cuts it into bins 1 Hz
+The spectrum in the sine figures measures one second and cuts it into bins 1 Hz
 apart. The sliders move the frequency in steps of 10 Hz, so a bar always lands
 exactly on one bin.
 
 A frequency that falls between bins is different. One 215.5 Hz sine wave measured
 the same way spreads until `65` bins stand above `0.01`, and the tallest of them is not 1 but
-`0.6374`. Why it spreads, and how to make it spread less, is part six.
+`0.6374`. Why it spreads, and how to make it spread less, is part six. A voice does not land
+on the bins either.
 
 ## Try it
 
@@ -124,6 +150,8 @@ four.
   each part as one bar
 - An amplitude spectrum holds no phase. Moving a phase by 90° takes the highest
   point of the wave from `1.3876` to `1` and leaves the bars where they were
+- A held vowel puts its bars at whole multiples of its fundamental. The spacing
+  follows the pitch, the heights follow the vowel
 - One line, `np.fft.rfft`, turns a wave into its spectrum
 
 The next part goes the other way: whether a square wave, all corners, can be built
