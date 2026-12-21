@@ -4,7 +4,8 @@ import { fft, amplitudes } from "./fft.ts";
 import { sumOfSines } from "./sines.ts";
 import { wavePath, spikePath } from "./paths.ts";
 import { sineMixPaths, fromKnob, loopSamples } from "./sine-mix.ts";
-import { linearBins, triggered } from "./mic.ts";
+import { linearBins, triggered, triggerAt, topSines, energyShare, spectrumOf } from "./mic.ts";
+import { barPath } from "./paths.ts";
 
 test("fft matches a naive DFT", () => {
   const n = 64;
@@ -129,4 +130,63 @@ test("triggered starts on a rising zero crossing, so the wave holds still", () =
 
 test("triggered falls back to the start when nothing crosses zero", () => {
   assert.equal(triggered(new Float32Array(500).fill(0.3), 200).length, 200);
+});
+
+// a held vowel stand-in: off-bin harmonics, as a real voice would give
+const VOICE = [
+  { amp: 0.5, freq: 150.3, phase: 0.4 },
+  { amp: 0.3, freq: 300.6, phase: 2.0 },
+  { amp: 0.1, freq: 450.9, phase: -1.0 },
+];
+const voiceAt = (rate: number) => Float32Array.from(sumOfSines(VOICE, 32768, rate));
+
+test("topSines finds off-bin sines with their amplitude and phase, loudest first", () => {
+  const got = topSines(voiceAt(48000), 48000, 2000, 3);
+  assert.equal(got.length, 3);
+  got.forEach((s, i) => {
+    near(s.freq, VOICE[i].freq, 0.05);
+    near(s.amp, VOICE[i].amp, VOICE[i].amp * 0.01);
+    near(Math.atan2(Math.sin(s.phase - VOICE[i].phase), Math.cos(s.phase - VOICE[i].phase)), 0, 0.05);
+  });
+});
+
+test("topSines rebuilds the wave it was given", () => {
+  const x = voiceAt(44100);
+  const y = sumOfSines(topSines(x, 44100, 2000, 3), x.length, 44100);
+  const err = Math.max(...x.map((v, i) => Math.abs(v - y[i])));
+  assert.ok(err < 0.02, `max error ${err}`);
+});
+
+test("topSines ignores what lies above the top frequency and returns nothing for silence", () => {
+  const x = Float32Array.from(sumOfSines([{ amp: 1, freq: 3000, phase: 0 }, ...VOICE], 32768, 48000));
+  assert.ok(topSines(x, 48000, 2000, 10).every((s) => s.freq < 2000));
+  assert.deepEqual(topSines(new Float32Array(32768), 48000, 2000, 10), []);
+});
+
+test("energyShare says how much of the sound the kept sines carry", () => {
+  const x = voiceAt(48000);
+  near(energyShare(VOICE, x), 1, 0.01);
+  near(energyShare(VOICE.slice(0, 1), x), 0.125 / 0.175, 0.01);
+  assert.equal(energyShare(VOICE, new Float32Array(100)), 0);
+});
+
+test("triggerAt gives the index triggered starts from", () => {
+  const x = Float32Array.from({ length: 1000 }, (_, i) => Math.sin((2 * Math.PI * i) / 100 + 2));
+  assert.equal(triggered(x, 200)[0], x[triggerAt(x, 200)]);
+});
+
+test("barPath stands one bar per sine at its frequency", () => {
+  assert.equal(barPath([{ amp: 1, freq: 500, phase: 0 }, { amp: 0.5, freq: 1000, phase: 0 }], 2000, 600, 140, 1), "M150.0,140V0.0M300.0,140V70.0");
+});
+
+test("spectrumOf reads a sine on an exact bin at its own amplitude, up to the top frequency", () => {
+  const rate = 32768;
+  const a = spectrumOf(Float32Array.from(sumOfSines([{ amp: 0.4, freq: 500, phase: 1 }], 32768, rate)), rate, 2000);
+  assert.equal(a.length, 2001);
+  near(a[500], 0.4, 1e-6);
+  near(Math.max(...a), 0.4, 1e-6);
+});
+
+test("topSines does not pass rounding noise off as sines", () => {
+  assert.equal(topSines(voiceAt(48000), 48000, 2000, 10).length, 3);
 });

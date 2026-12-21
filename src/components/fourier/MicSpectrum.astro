@@ -1,7 +1,9 @@
 ---
 /**
  * The reader's own microphone, drawn the way SineMix draws its sines: 20 ms of
- * wave, and the amplitude at each frequency, here up to 2000 Hz. Nothing is
+ * wave, and the amplitude at each frequency, here up to 2000 Hz. "Capture"
+ * keeps the last 32768 samples, splits them into their loudest sines and adds
+ * a chosen number of them back, to be compared by eye and by ear. Nothing is
  * drawn until the reader turns it on, and the sound never leaves the browser.
  */
 import "./live.css";
@@ -19,6 +21,14 @@ const t = lang === "ko"
       denied: "마이크 권한이 없어 켜지 못했다. 주소창 옆의 사이트 권한에서 허용할 수 있다.",
       missing: "마이크를 찾지 못했다.",
       other: "이 브라우저에서는 마이크를 켜지 못했다.",
+      capture: "지금 소리 붙잡기",
+      quiet: "소리가 너무 작아 붙잡지 못했다. 마이크 가까이에서 다시 해 보자.",
+      caughtWave: "붙잡은 소리 (흐린 선) 와 사인파로 다시 합친 소리, 20 ms",
+      caughtSpec: "붙잡은 소리의 스펙트럼 (흐린 선) 과 남긴 사인파",
+      caughtWaveLabel: "붙잡은 소리와 사인파로 다시 합친 소리의 파형",
+      caughtSpecLabel: "붙잡은 소리의 주파수별 진폭과 골라 낸 사인파",
+      keep: "남길 사인파", share: "사인파들이 담은 에너지", freqs: "남긴 사인파의 주파수, 낮은 순",
+      orig: "원래 소리", rebuilt: "다시 합친 소리",
     }
   : {
       wave: "microphone wave, 20 ms", spectrum: "microphone spectrum", on: "turn the mic on", off: "turn the mic off",
@@ -27,33 +37,75 @@ const t = lang === "ko"
       denied: "No permission to use the microphone. It can be allowed in the site settings next to the address bar.",
       missing: "No microphone was found.",
       other: "This browser could not turn the microphone on.",
+      capture: "capture this sound",
+      quiet: "Too quiet to capture. Try again closer to the microphone.",
+      caughtWave: "captured sound (faint) and the sines added back, 20 ms",
+      caughtSpec: "spectrum of the captured sound (faint) and the sines kept",
+      caughtWaveLabel: "the wave of the captured sound and of the sines added back",
+      caughtSpecLabel: "amplitude at each frequency of the captured sound, and the sines picked out",
+      keep: "sines kept", share: "energy the sines carry", freqs: "frequencies of the kept sines, lowest first",
+      orig: "original", rebuilt: "sines added back",
     };
 ---
 
 <mic-spectrum>
   <figure class="fig live">
     <p class="head" lang={lang}>{t.wave}</p>
-    <svg viewBox="0 0 600 200" role="img" aria-label={t.waveLabel}>
+    <svg class="now-wave" viewBox="0 0 600 200" role="img" aria-label={t.waveLabel}>
       <line class="axis" x1="0" y1="100" x2="600" y2="100" />
       <path class="sum" d="" />
     </svg>
 
     <p class="head spec-head" lang={lang}>{t.spectrum}</p>
-    <svg viewBox="0 0 600 140" role="img" aria-label={t.specLabel}>
+    <svg class="now-spec" viewBox="0 0 600 140" role="img" aria-label={t.specLabel}>
       <line class="axis" x1="0" y1="140" x2="600" y2="140" />
       <path class="spike" d="" />
     </svg>
     <div class="hz" lang="en"><span>0 Hz</span><span>1000 Hz</span><span>2000 Hz</span></div>
 
     <div class="controls" lang={lang}>
-      <button type="button" class="play">
-        <span class="off"><span aria-hidden="true">●</span> {t.on}</span>
-        <span class="on"><span aria-hidden="true">■</span> {t.off}</span>
-      </button>
+      <div class="buttons">
+        <button type="button" class="play mic">
+          <span class="off"><span aria-hidden="true">●</span> {t.on}</span>
+          <span class="on"><span aria-hidden="true">■</span> {t.off}</span>
+        </button>
+        <button type="button" class="play capture" disabled>{t.capture}</button>
+      </div>
       <p class="note">{t.note}</p>
       <p class="note err" data-err="denied" hidden>{t.denied}</p>
       <p class="note err" data-err="missing" hidden>{t.missing}</p>
       <p class="note err" data-err="other" hidden>{t.other}</p>
+      <p class="note err" data-err="quiet" hidden>{t.quiet}</p>
+    </div>
+
+    <div class="caught" lang={lang} hidden>
+      <p class="head">{t.caughtWave}</p>
+      <svg class="c-wave" viewBox="0 0 600 200" role="img" aria-label={t.caughtWaveLabel}>
+        <line class="axis" x1="0" y1="100" x2="600" y2="100" />
+        <path class="faint" d="" />
+        <path class="sum" d="" />
+      </svg>
+
+      <p class="head spec-head">{t.caughtSpec}</p>
+      <svg class="c-spec" viewBox="0 0 600 140" role="img" aria-label={t.caughtSpecLabel}>
+        <line class="axis" x1="0" y1="140" x2="600" y2="140" />
+        <path class="faint-spike" d="" />
+        <path class="spike" d="" />
+      </svg>
+      <div class="hz" lang="en"><span>0 Hz</span><span>1000 Hz</span><span>2000 Hz</span></div>
+
+      <div class="controls">
+        <label class="keep">
+          <span>{t.keep}</span><output class="k"></output>
+          <input type="range" min="1" max="30" step="1" value="10" />
+        </label>
+        <p class="note">{t.share} <output class="share"></output></p>
+        <p class="note">{t.freqs}<br /><output class="freqs" lang="en"></output></p>
+        <div class="buttons">
+          <button type="button" class="play orig"><span aria-hidden="true">▶</span> {t.orig}</button>
+          <button type="button" class="play rebuilt"><span aria-hidden="true">▶</span> {t.rebuilt}</button>
+        </div>
+      </div>
     </div>
 
     <figcaption><slot /></figcaption>
@@ -61,31 +113,51 @@ const t = lang === "ko"
 </mic-spectrum>
 
 <script>
-  import { linearBins, triggered } from "../../lib/fourier/mic.ts";
-  import { wavePath, spikePath } from "../../lib/fourier/paths.ts";
+  import { linearBins, triggered, triggerAt, topSines, spectrumOf, energyShare } from "../../lib/fourier/mic.ts";
+  import { wavePath, spikePath, barPath } from "../../lib/fourier/paths.ts";
+  import { sumOfSines, type Sine } from "../../lib/fourier/sines.ts";
+  import { audio, playClip } from "./audio.ts";
 
   const TOP_HZ = 2000;
+  const CAUGHT = 32768;
+  const MAX_SINES = 30;
   // ponytail: calibration knobs, not measured on many mics. FLOOR is the
   // smallest full scale, so room noise stays low when nobody speaks; DECAY is
   // per frame, so after a loud vowel the scale comes back down in about a second.
   const FLOOR = { wave: 0.02, spec: 0.002 };
   const DECAY = 0.97;
+  const peakOf = (x: ArrayLike<number>) => {
+    let m = 0;
+    for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i]));
+    return m;
+  };
 
   class MicSpectrum extends HTMLElement {
     stream?: MediaStream;
-    ctx?: AudioContext;
     source?: MediaStreamAudioSourceNode;
+    long?: AnalyserNode;
     frame = 0;
+    redraw = 0;
     max = { ...FLOOR };
+    caught?: { x: Float32Array; rate: number; sines: Sine[]; spec: Float32Array };
 
     connectedCallback() {
-      const button = this.querySelector<HTMLButtonElement>(".play")!;
-      button.addEventListener("click", async () => {
-        button.disabled = true;
+      const mic = this.querySelector<HTMLButtonElement>(".mic")!;
+      const capture = this.querySelector<HTMLButtonElement>(".capture")!;
+      mic.addEventListener("click", async () => {
+        mic.disabled = true;
         await (this.stream ? this.stop() : this.start());
-        button.disabled = false;
-        button.classList.toggle("is-on", !!this.stream);
+        mic.disabled = false;
+        mic.classList.toggle("is-on", !!this.stream);
+        capture.disabled = !this.stream;
       });
+      capture.addEventListener("click", () => this.capture());
+      this.querySelector(".keep input")!.addEventListener("input", () => {
+        cancelAnimationFrame(this.redraw);
+        this.redraw = requestAnimationFrame(() => this.drawCaught());
+      });
+      this.querySelector(".orig")!.addEventListener("click", () => this.play(false));
+      this.querySelector(".rebuilt")!.addEventListener("click", () => this.play(true));
     }
 
     show(err?: string) {
@@ -96,8 +168,7 @@ const t = lang === "ko"
       this.show();
       // made before the permission prompt, while the click still counts as a
       // gesture - Safari will not start audio from later code
-      const ctx = (this.ctx ??= new AudioContext());
-      const resumed = ctx.resume();
+      const ctx = audio();
       try {
         // the browser's voice clean-up would shave off the very harmonics we want to see
         this.stream = await navigator.mediaDevices.getUserMedia({
@@ -111,26 +182,30 @@ const t = lang === "ko"
         );
         return;
       }
-      await resumed;
+      await ctx.resume();
       const an = ctx.createAnalyser();
       an.fftSize = 8192;
       an.smoothingTimeConstant = 0.5;
+      // a second, longer ear that only remembers: capture reads its last CAUGHT samples
+      this.long = ctx.createAnalyser();
+      this.long.fftSize = CAUGHT;
       this.source = ctx.createMediaStreamSource(this.stream);
       this.source.connect(an);
+      this.source.connect(this.long);
 
       const db = new Float32Array(an.frequencyBinCount);
       const x = new Float32Array(an.fftSize);
       const binHz = ctx.sampleRate / an.fftSize;
       const n = Math.round(ctx.sampleRate * 0.02);
-      const spike = this.querySelector(".spike")!;
-      const sum = this.querySelector(".sum")!;
+      const spike = this.querySelector(".now-spec .spike")!;
+      const sum = this.querySelector(".now-wave .sum")!;
       const tick = () => {
         an.getFloatFrequencyData(db);
         an.getFloatTimeDomainData(x);
         const a = linearBins(db, binHz, TOP_HZ);
         const w = triggered(x, n);
-        this.max.spec = Math.max(FLOOR.spec, this.max.spec * DECAY, ...a);
-        this.max.wave = Math.max(FLOOR.wave, this.max.wave * DECAY, ...w.map(Math.abs));
+        this.max.spec = Math.max(FLOOR.spec, this.max.spec * DECAY, peakOf(a));
+        this.max.wave = Math.max(FLOOR.wave, this.max.wave * DECAY, peakOf(w));
         spike.setAttribute("d", spikePath(a, 600, 140, this.max.spec, this.max.spec * 0.005));
         sum.setAttribute("d", wavePath(w, 600, 200, this.max.wave));
         this.frame = requestAnimationFrame(tick);
@@ -145,6 +220,53 @@ const t = lang === "ko"
       this.stream?.getTracks().forEach((track) => track.stop());
       this.stream = undefined;
     }
+
+    capture() {
+      if (!this.long) return;
+      const x = new Float32Array(CAUGHT);
+      this.long.getFloatTimeDomainData(x);
+      const rate = this.long.context.sampleRate;
+      const sines = topSines(x, rate, TOP_HZ, MAX_SINES);
+      if (peakOf(x) < 1e-3 || !sines.length) return this.show("quiet");
+      this.show();
+      this.caught = { x, rate, sines, spec: spectrumOf(x, rate, TOP_HZ) };
+      const keep = this.querySelector<HTMLInputElement>(".keep input")!;
+      keep.max = String(sines.length);
+      keep.value = String(Math.min(10, sines.length));
+      this.querySelector<HTMLElement>(".caught")!.hidden = false;
+      this.drawCaught();
+    }
+
+    kept() {
+      const k = Number(this.querySelector<HTMLInputElement>(".keep input")!.value);
+      return this.caught!.sines.slice(0, k);
+    }
+
+    drawCaught() {
+      const { x, rate, spec, sines } = this.caught!;
+      const kept = this.kept();
+      const n = Math.round(rate * 0.02);
+      const i0 = triggerAt(x, n);
+      const orig = x.subarray(i0, i0 + n);
+      const back = sumOfSines(kept, i0 + n, rate).subarray(i0);
+      const yWave = Math.max(peakOf(orig), peakOf(back), 1e-4);
+      this.querySelector(".c-wave .faint")!.setAttribute("d", wavePath(orig, 600, 200, yWave));
+      this.querySelector(".c-wave .sum")!.setAttribute("d", wavePath(back, 600, 200, yWave));
+      const ySpec = Math.max(peakOf(spec), sines[0].amp);
+      this.querySelector(".c-spec .faint-spike")!.setAttribute("d", spikePath(spec, 600, 140, ySpec, ySpec * 0.005));
+      this.querySelector(".c-spec .spike")!.setAttribute("d", barPath(kept, TOP_HZ, 600, 140, ySpec));
+      this.querySelector(".k")!.textContent = String(kept.length);
+      this.querySelector(".share")!.textContent = `${Math.min(100, Math.round(energyShare(kept, x) * 100))}%`;
+      this.querySelector(".freqs")!.textContent =
+        kept.map((s) => Math.round(s.freq)).sort((a, b) => a - b).join(", ") + " Hz";
+    }
+
+    /** both at one gain, set by the original's peak, so the two compare by loudness too */
+    play(rebuilt: boolean) {
+      const { x, rate } = this.caught!;
+      const gain = 0.25 / peakOf(x);
+      playClip(rebuilt ? Float32Array.from(sumOfSines(this.kept(), x.length, rate)) : x, gain);
+    }
   }
 
   customElements.define("mic-spectrum", MicSpectrum);
@@ -154,5 +276,16 @@ const t = lang === "ko"
   mic-spectrum { display: block; }
   mic-spectrum:not(:defined) .controls { display: none; }
   .note { margin: 0; font-family: var(--mono); font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+  .note output { color: var(--ink); font-variant-numeric: tabular-nums; }
   .err { color: var(--ink-2); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .caught { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .faint { fill: none; stroke: var(--line-strong); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .faint-spike { stroke: var(--line-strong); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .keep {
+    display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 8px;
+    font-family: var(--mono); font-size: 12px; color: var(--ink-2);
+  }
+  .keep output { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .keep input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); }
 </style>

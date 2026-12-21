@@ -1,3 +1,5 @@
+import type { Sine } from "./sines.ts";
+
 /** SVG path of a signal across w; +yMax at the top, -yMax at the bottom */
 export function wavePath(x: ArrayLike<number>, w: number, h: number, yMax: number): string {
   const m = yMax > 0 ? yMax : 1;
@@ -19,3 +21,7 @@ export function spikePath(a: ArrayLike<number>, w: number, h: number, yMax: numb
   }
   return d;
 }
+
+/** one bar per sine, at its frequency on an axis running from 0 to topHz */
+export const barPath = (sines: readonly Sine[], topHz: number, w: number, h: number, yMax: number): string =>
+  sines.map((s) => `M${((s.freq / topHz) * w).toFixed(1)},${h}V${(h - (s.amp / yMax) * h).toFixed(1)}`).join("");

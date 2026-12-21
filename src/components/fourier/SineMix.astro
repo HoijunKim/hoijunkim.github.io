@@ -75,14 +75,12 @@ const deg = (r: number) => Math.round((r * 180) / Math.PI);
 <script>
   import { sineMixPaths, fromKnob, loopSamples } from "../../lib/fourier/sine-mix.ts";
   import type { Sine } from "../../lib/fourier/sines.ts";
+  import { audio, claim, release } from "./audio.ts";
 
   const shown = (name: string, v: number) =>
     name === "amp" ? v.toFixed(2) : name === "freq" ? `${v} Hz` : `${v}°`;
 
   const FADE = 0.02;
-  // one context for the page, and one figure sounding at a time
-  let ctx: AudioContext | undefined;
-  let playing: SineMix | undefined;
 
   class SineMix extends HTMLElement {
     sines: Sine[] = [];
@@ -90,6 +88,8 @@ const deg = (r: number) => Math.round((r * 180) / Math.PI);
     specMax = 1;
     voice?: { src: AudioBufferSourceNode; gain: GainNode };
     t0 = 0;
+    // the one stop this figure hands to the page, so another sound can end it
+    halt = () => this.stop();
 
     connectedCallback() {
       this.sines = JSON.parse(this.dataset.sines!);
@@ -150,24 +150,21 @@ const deg = (r: number) => Math.round((r * 180) / Math.PI);
     }
 
     start() {
-      playing?.stop();
-      ctx ??= new AudioContext();
-      if (ctx.state === "suspended") ctx.resume();
-      this.t0 = ctx.currentTime;
+      claim(this.halt);
+      this.t0 = audio().currentTime;
       this.sound();
-      playing = this;
       this.querySelector(".play")!.classList.add("is-on");
     }
 
     stop() {
       this.fadeOut();
-      if (playing === this) playing = undefined;
+      release(this.halt);
       this.querySelector(".play")!.classList.remove("is-on");
     }
 
     /** swap in a loop of the current mix, crossfaded and kept in step with the last one */
     sound() {
-      const c = ctx!;
+      const c = audio();
       const t = c.currentTime;
       const x = loopSamples(this.sines, c.sampleRate);
       const buf = c.createBuffer(1, x.length, c.sampleRate);
@@ -185,9 +182,9 @@ const deg = (r: number) => Math.round((r * 180) / Math.PI);
     }
 
     fadeOut() {
-      if (!this.voice || !ctx) return;
+      if (!this.voice) return;
       const { src, gain } = this.voice;
-      const t = ctx.currentTime;
+      const t = audio().currentTime;
       gain.gain.cancelScheduledValues(t);
       gain.gain.setValueAtTime(gain.gain.value, t);
       gain.gain.linearRampToValueAtTime(0, t + FADE);
