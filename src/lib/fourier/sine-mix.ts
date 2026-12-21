@@ -38,8 +38,8 @@ export const fromKnob = (k: { x: number; y: number }, specMax: number) => ({
  * Scaled like the wave picture - by the loudest the sliders allow, not by this
  * mix's own peak - so a quieter slider sounds quieter.
  */
-export function loopSamples(sines: readonly Sine[], rate: number): Float32Array {
+export function loopSamples(sines: readonly Sine[], rate: number, full = sines.length): Float32Array {
   const n = rate % 10 === 0 ? rate / 10 : rate;
-  const scale = 0.2 / sines.length;
+  const scale = 0.2 / full;
   return Float32Array.from(sumOfSines(sines, n, rate), (v) => v * scale);
 }

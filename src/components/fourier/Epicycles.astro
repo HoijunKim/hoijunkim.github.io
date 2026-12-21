@@ -1,0 +1,198 @@
+---
+/**
+ * A closed line redrawn by rotating arrows: the line's points read as complex
+ * numbers, their DFT read as arrows, and the biggest few kept. Starts on a
+ * star; the reader can draw their own line. The static picture is the star at
+ * the default count, so with no script the figure still says what it shows.
+ */
+import "./live.css";
+import { star, resample, arrows, keep, joints, trace, missPercent, polyPath, circlesPath } from "../../lib/fourier/epicycles.ts";
+
+export interface Props {
+  lang: "ko" | "en";
+  /** arrows kept at first */
+  count: number;
+  label: string;
+}
+
+const { lang, count, label } = Astro.props;
+const t = lang === "ko"
+  ? { kept: "남길 화살표", miss: "선에서 벗어난 정도", spin: "돌리기", pause: "멈추기", draw: "직접 그리기", drawing: "그리는 중: 손을 떼면 닫힌다", back: "별로 돌아가기", short: "선이 너무 짧다. 조금 더 길게 그려 보자." }
+  : { kept: "arrows kept", miss: "distance from the line", spin: "spin", pause: "pause", draw: "draw your own", drawing: "drawing: let go to close it", back: "back to the star", short: "That line is too short. Try a longer one." };
+const N = 256;
+const pts = resample(star(), N);
+const all = arrows(pts);
+const kept = keep(all, count);
+const tails = joints(kept, 0);
+---
+
+<epi-cycles data-count={count}>
+  <figure class="fig live">
+    <svg class="board" viewBox="0 0 400 400" role="img" aria-label={label}>
+      <path class="faint line" d={polyPath(pts)} />
+      <path class="circles" d={circlesPath(kept, tails)} />
+      <path class="arms" d={polyPath(tails, false)} />
+      <path class="sum traced" d={polyPath(trace(kept, 512))} />
+      <path class="ink" d="" />
+    </svg>
+
+    <p class="note readout" lang={lang}>{t.miss} <output class="miss">{missPercent(pts, kept).toFixed(1)}%</output></p>
+
+    <div class="controls" lang={lang}>
+      <label class="range">
+        <span>{t.kept}</span><output class="n">{count}</output>
+        <input type="range" name="count" min="1" max="100" step="1" value={count} />
+      </label>
+      <div class="buttons">
+        <button type="button" class="play spin">
+          <span class="off"><span aria-hidden="true">▶</span> {t.spin}</span>
+          <span class="on"><span aria-hidden="true">■</span> {t.pause}</span>
+        </button>
+        <button type="button" class="play draw">{t.draw}</button>
+        <button type="button" class="play back" hidden>{t.back}</button>
+      </div>
+      <p class="note" data-msg="drawing" hidden>{t.drawing}</p>
+      <p class="note" data-msg="short" hidden>{t.short}</p>
+    </div>
+
+    <figcaption><slot /></figcaption>
+  </figure>
+</epi-cycles>
+
+<script>
+  import { star, resample, arrows, keep, joints, trace, missPercent, polyPath, circlesPath, type Pt, type Arrow } from "../../lib/fourier/epicycles.ts";
+
+  const N = 256;
+  const LAP_S = 12;
+  // a line shorter than this, in figure units, is a tap or a slip, not a drawing
+  const MIN_LENGTH = 120;
+
+  class Epicycles extends HTMLElement {
+    pts: Pt[] = resample(star(), N);
+    all: Arrow[] = arrows(this.pts);
+    t = 0;
+    frame = 0;
+    redraw = 0;
+    last = 0;
+    spinning = false;
+    seen = true;
+
+    get count() {
+      return Number(this.querySelector<HTMLInputElement>("input[name=count]")!.value);
+    }
+
+    connectedCallback() {
+      this.querySelector("input[name=count]")!.addEventListener("input", () => {
+        this.querySelector(".n")!.textContent = String(this.count);
+        cancelAnimationFrame(this.redraw);
+        this.redraw = requestAnimationFrame(() => this.draw(true));
+      });
+      this.querySelector(".spin")!.addEventListener("click", () => this.setSpin(!this.spinning));
+      this.querySelector(".draw")!.addEventListener("click", () => this.armDrawing());
+      this.querySelector(".back")!.addEventListener("click", () => {
+        this.use(resample(star(), N));
+        this.querySelector<HTMLElement>(".back")!.hidden = true;
+      });
+      // no work while nobody can see it
+      new IntersectionObserver(([e]) => {
+        this.seen = e.isIntersecting;
+        if (this.seen && this.spinning) this.loop();
+      }).observe(this);
+    }
+
+    msg(name?: string) {
+      this.querySelectorAll<HTMLElement>("[data-msg]").forEach((p) => (p.hidden = p.dataset.msg !== name));
+    }
+
+    use(pts: Pt[]) {
+      this.pts = pts;
+      this.all = arrows(pts);
+      this.querySelector(".line")!.setAttribute("d", polyPath(pts));
+      this.draw(true);
+    }
+
+    draw(full: boolean) {
+      const kept = keep(this.all, this.count);
+      const tails = joints(kept, this.t);
+      this.querySelector(".circles")!.setAttribute("d", circlesPath(kept, tails));
+      this.querySelector(".arms")!.setAttribute("d", polyPath(tails, false));
+      if (!full) return;
+      this.querySelector(".traced")!.setAttribute("d", polyPath(trace(kept, 512)));
+      this.querySelector(".miss")!.textContent = `${missPercent(this.pts, kept).toFixed(1)}%`;
+    }
+
+    setSpin(on: boolean) {
+      this.spinning = on;
+      this.querySelector(".spin")!.classList.toggle("is-on", on);
+      if (on) {
+        this.last = performance.now();
+        this.loop();
+      } else cancelAnimationFrame(this.frame);
+    }
+
+    loop() {
+      cancelAnimationFrame(this.frame);
+      this.frame = requestAnimationFrame((now) => {
+        if (!this.spinning || !this.seen) return;
+        this.t = (this.t + (now - this.last) / 1000 / LAP_S) % 1;
+        this.last = now;
+        this.draw(false);
+        this.loop();
+      });
+    }
+
+    /** one stroke on the board becomes the next line */
+    armDrawing() {
+      const board = this.querySelector<SVGSVGElement>(".board")!;
+      const ink = this.querySelector(".ink")!;
+      const draw = this.querySelector<HTMLButtonElement>(".draw")!;
+      const at = (e: PointerEvent) => {
+        const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(board.getScreenCTM()!.inverse());
+        return { x: Math.min(400, Math.max(0, p.x)), y: Math.min(400, Math.max(0, p.y)) };
+      };
+      this.setSpin(false);
+      this.msg("drawing");
+      draw.disabled = true;
+      // only now does a finger on the board draw instead of scrolling the page
+      board.classList.add("drawing");
+      const stroke: Pt[] = [];
+      const move = (e: PointerEvent) => {
+        stroke.push(at(e));
+        ink.setAttribute("d", polyPath(stroke, false));
+      };
+      const end = () => {
+        board.removeEventListener("pointermove", move);
+        board.classList.remove("drawing");
+        draw.disabled = false;
+        ink.setAttribute("d", "");
+        let length = 0;
+        for (let i = 1; i < stroke.length; i++) length += Math.hypot(stroke[i].x - stroke[i - 1].x, stroke[i].y - stroke[i - 1].y);
+        if (length < MIN_LENGTH) return this.msg("short");
+        this.msg();
+        this.t = 0;
+        this.use(resample(stroke, N));
+        this.querySelector<HTMLElement>(".back")!.hidden = false;
+      };
+      board.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        board.setPointerCapture(e.pointerId);
+        stroke.push(at(e));
+        board.addEventListener("pointermove", move);
+        board.addEventListener("lostpointercapture", end, { once: true });
+      }, { once: true });
+    }
+  }
+
+  customElements.define("epi-cycles", Epicycles);
+</script>
+
+<style>
+  epi-cycles { display: block; }
+  epi-cycles:not(:defined) .controls { display: none; }
+  .board { max-width: 420px; margin: 0 auto; }
+  .board.drawing { touch-action: none; cursor: crosshair; }
+  .circles { fill: none; stroke: var(--line-strong); stroke-width: 1; opacity: 0.7; vector-effect: non-scaling-stroke; }
+  .arms { fill: none; stroke: var(--ink-2); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .ink { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .readout { margin-top: 10px; }
+</style>

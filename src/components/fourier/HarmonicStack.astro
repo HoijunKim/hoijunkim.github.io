@@ -1,0 +1,125 @@
+---
+/**
+ * A square or sawtooth wave built from its first harmonics: the target faint,
+ * the partial sum on top, every harmonic up to the 40th as a faint bar and the
+ * ones added so far in colour, with the highest point of the sum read off live.
+ * Rendered at build time from the same functions the browser redraws with.
+ */
+import "./live.css";
+import { stackPaths, MAX_TERMS, type Wave } from "../../lib/fourier/series.ts";
+
+export interface Props {
+  wave: Wave;
+  terms: number;
+  lang: "ko" | "en";
+  /** what the figure shows, for a screen reader */
+  label: string;
+}
+
+const { wave, terms, lang, label } = Astro.props;
+const t = lang === "ko"
+  ? { square: "사각파", sawtooth: "톱니파", terms: "더한 사인파", peak: "가장 높은 곳", wave: "목표 파형 (흐린 선) 과 사인파의 합, 두 주기", spectrum: "더한 사인파 (진한 막대) 와 아직 안 더한 사인파", specLabel: "고조파 40개의 진폭, 0 에서 8800 Hz", play: "재생", stop: "정지", shape: "모양" }
+  : { square: "square", sawtooth: "sawtooth", terms: "sines added", peak: "highest point", wave: "target wave (faint) and the sum of sines, two periods", spectrum: "sines added (strong bars) and those not yet added", specLabel: "amplitudes of 40 harmonics, 0 to 8800 Hz", play: "play", stop: "stop", shape: "shape" };
+const p = stackPaths(wave, terms);
+---
+
+<harmonic-stack>
+  <figure class="fig live">
+    <p class="head" lang={lang}>{t.wave}</p>
+    <svg viewBox="0 0 600 200" role="img" aria-label={label}>
+      <line class="axis" x1="0" y1="100" x2="600" y2="100" />
+      <path class="faint target" d={p.target} />
+      <path class="sum" d={p.sum} />
+    </svg>
+
+    <p class="head spec-head" lang={lang}>{t.spectrum}</p>
+    <svg viewBox="0 0 600 140" role="img" aria-label={t.specLabel}>
+      <line class="axis" x1="0" y1="140" x2="600" y2="140" />
+      <path class="faint-spike comb" d={p.comb} />
+      <path class="spike added" d={p.added} />
+    </svg>
+    <div class="hz" lang="en"><span>0 Hz</span><span>4400 Hz</span><span>8800 Hz</span></div>
+
+    <p class="note readout" lang={lang}>{t.peak} <output class="peak">{p.peak.toFixed(4)}</output></p>
+
+    <div class="controls" lang={lang}>
+      <label class="shape">
+        <span>{t.shape}</span>
+        <select name="wave">
+          <option value="square" selected={wave === "square"}>{t.square}</option>
+          <option value="sawtooth" selected={wave === "sawtooth"}>{t.sawtooth}</option>
+        </select>
+      </label>
+      <label class="range">
+        <span>{t.terms}</span><output class="n">{terms}</output>
+        <input type="range" name="terms" min="1" max={MAX_TERMS} step="1" value={terms} />
+      </label>
+      <button type="button" class="play">
+        <span class="off"><span aria-hidden="true">▶</span> {t.play}</span>
+        <span class="on"><span aria-hidden="true">■</span> {t.stop}</span>
+      </button>
+    </div>
+
+    <figcaption><slot /></figcaption>
+  </figure>
+</harmonic-stack>
+
+<script>
+  import { stackPaths, seriesSines, Y_MAX, type Wave } from "../../lib/fourier/series.ts";
+  import { loopSamples } from "../../lib/fourier/sine-mix.ts";
+  import { audio, Loop } from "./audio.ts";
+
+  class HarmonicStack extends HTMLElement {
+    frame = 0;
+    loop = new Loop(() => this.querySelector(".play")!.classList.remove("is-on"));
+
+    get wave() {
+      return this.querySelector<HTMLSelectElement>("select[name=wave]")!.value as Wave;
+    }
+    get terms() {
+      return Number(this.querySelector<HTMLInputElement>("input[name=terms]")!.value);
+    }
+
+    connectedCallback() {
+      this.addEventListener("input", () => {
+        cancelAnimationFrame(this.frame);
+        this.frame = requestAnimationFrame(() => this.draw());
+      });
+      this.querySelector(".play")!.addEventListener("click", () => {
+        if (this.loop.playing) return this.loop.stop();
+        this.loop.start(this.sound());
+        this.querySelector(".play")!.classList.add("is-on");
+      });
+    }
+
+    /** 110 Hz and all its multiples fit 0.1 s whole, so the loop has no seam */
+    sound() {
+      return loopSamples(seriesSines(this.wave, this.terms), audio().sampleRate, Y_MAX);
+    }
+
+    draw() {
+      const p = stackPaths(this.wave, this.terms);
+      this.querySelector(".target")!.setAttribute("d", p.target);
+      this.querySelector(".sum")!.setAttribute("d", p.sum);
+      this.querySelector(".comb")!.setAttribute("d", p.comb);
+      this.querySelector(".added")!.setAttribute("d", p.added);
+      this.querySelector(".peak")!.textContent = p.peak.toFixed(4);
+      this.querySelector(".n")!.textContent = String(this.terms);
+      if (this.loop.playing) this.loop.swap(this.sound());
+    }
+  }
+
+  customElements.define("harmonic-stack", HarmonicStack);
+</script>
+
+<style>
+  harmonic-stack { display: block; }
+  harmonic-stack:not(:defined) .controls { display: none; }
+  .readout { margin-top: 10px; }
+  /* a select, not radios: two figures on a page would share one radio group by name */
+  .shape { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+  .shape select {
+    padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 6px;
+    background: var(--surface-2); color: var(--ink); font: inherit;
+  }
+</style>
