@@ -1,0 +1,153 @@
+---
+title: "Turning circles into shapes"
+description: "Stack sines one by one into a square wave and a sawtooth, all corners, and measure the horn beside each corner that never goes away. Then chain rotating arrows to redraw a star and a line you draw yourself."
+date: 2026-12-21
+lang: en
+kind: guide
+series:
+  id: fourier-hands-on
+  part: 2
+---
+import HarmonicStack from "../../../components/fourier/HarmonicStack.astro";
+import Epicycles from "../../../components/fourier/Epicycles.astro";
+
+In part one, adding three sines made the wave complicated fast. This time the
+question runs the other way. Can a shape that looks nothing like a sine - a square
+wave, all corners - be made by adding sines?
+
+Almost. Forty sines make something hard to tell from a square wave, but a small
+horn stays beside each corner and does not get any lower however many sines are
+added. This part ends with measuring that horn.
+
+## A square wave uses only odd multiples
+
+The faint line below is the square wave to be built. It swings between +1 and -1,
+110 times a second. The strong line is the sum of the sines added so far. **Take
+the number of sines down to 1, then raise it one at a time.**
+
+<HarmonicStack wave="square" terms={5} lang="en" label="A 110 Hz square wave and the sum of its first five odd harmonics. The sum ripples near the corners">
+The faint bars below are the 40 sines the square wave needs, the strong ones those added so far. It starts with five.
+</HarmonicStack>
+
+With one sine it is just a rounded wave, and its highest point is `1.2732`. That
+bar stands at 110 Hz with amplitude 4/π. The next bar skips 220 Hz and stands at
+330 Hz. A square wave has no even multiples at all - only 1, 3, 5, 7 times 110 Hz.
+
+Each amplitude is 4/π divided by the multiple, so 3 times is 4/(3π), 5 times is
+4/(5π), and the bars step down. The more are added, the flatter the flat parts and
+the steeper the corners.
+
+## The horn beside the corner stays
+
+Now watch the "highest point" number under the figure. The square wave is 1 high,
+so adding sines ought to bring it down to 1.
+
+| sines added | highest point |
+|---:|---:|
+| 1 | `1.2732` |
+| 3 | `1.1884` |
+| 10 | `1.1798` |
+| 40 | `1.1790` |
+
+Going from 10 to 40 lowers it by only `0.0008`. The horn hugs the corner and gets
+narrower, but it stays `0.179` above 1 - about 9% of the jump of 2 from -1 to +1.
+This horn is called the Gibbs phenomenon.
+
+Because the horn gets narrower, the difference from the square wave measured as
+area does shrink. What is left of it sits right beside the corners. With play on,
+change the number of sines and listen to what it does to the sound too.
+
+## A sawtooth uses every multiple
+
+Below is a sawtooth: a straight climb from -1 to +1, then a drop all at once.
+
+<HarmonicStack wave="sawtooth" terms={5} lang="en" label="A 110 Hz sawtooth and the sum of its first five harmonics. The sum ripples near the drop">
+The faint bars are the 40 sines the sawtooth needs. Unlike the square wave, every multiple has a bar.
+</HarmonicStack>
+
+A sawtooth uses every multiple of 110 Hz. The amplitudes are 2/(πk), the even ones
+turned over. The drop grows a horn just as the square wave's corners do: with 40
+sines the highest point is `1.1545`.
+
+A different shape means a different row of bars. The square wave uses odd
+multiples only and the sawtooth uses them all, so the spectrum alone tells you
+which one it is.
+
+## A sine is the shadow of a turning circle
+
+Take a point going round a circle at a steady speed. Write down only its height as
+time passes, and you have a sine. The amplitude is the radius, the frequency the
+number of turns a second.
+
+Keep the circle instead of flattening it to a shadow, and it can draw on a plane.
+Put an arrow on the tip of a turning arrow, and another on the tip of that. Each
+arrow has its own length and speed, and the tip of the last one draws the line.
+
+The figure below redraws a star with such arrows. **Raise the arrows kept from 1,
+and press spin to watch them turn.**
+
+<Epicycles count={2} lang="en" label="A star redrawn with two arrows. The faint line is the star, the strong line what the tip of the arrows draws">
+The faint line is the star, the strong line what the arrows' tip draws in one lap. Each grey circle is the path of one arrow's tip.
+</Epicycles>
+
+One arrow can only draw a circle, and it misses the star by `26.1%`. Two arrows
+miss by `11.0%`, three by `3.0%`, ten by `0.6%`, and the star's points come back.
+
+List the turns each arrow makes in one lap, biggest arrow first: 1, -4, 6, -14, 16.
+A negative count turns the other way. A star looks the same turned by 72°, so while
+the tip follows a fifth of the star, only arrows that turn 72° plus whole turns
+survive: 1, 6, 11, 16 turns, and 4, 9, 14 the other way. Every other speed has an
+arrow shorter than `0.03`.
+
+Press **draw your own** and draw one line on the figure. When you let go, its end
+joins its start into a closed line, and arrows redraw it. The figure splits the
+line into 256 points to find the arrows. Lower the number of arrows and watch which
+parts blur first.
+
+## Try it
+
+One second of square wave, its amplitudes measured as in part one, printed beside
+4/(πk).
+
+```python
+import numpy as np
+
+fs, f0 = 44000, 110                        # 44000 samples a second, 110 Hz
+t = np.arange(fs) / fs
+x = np.sign(np.sin(2 * np.pi * f0 * t))    # a square wave between +1 and -1
+
+amp = np.abs(np.fft.rfft(x)) * 2 / len(x)  # scaled to sine amplitudes
+for k in range(1, 8):
+    want = 4 / (np.pi * k) if k % 2 else 0
+    print(f"{k * f0:4d} Hz  {amp[k * f0]:.4f}   4/(πk) = {want:.4f}")
+```
+
+```
+ 110 Hz  1.2732   4/(πk) = 1.2732
+ 220 Hz  0.0009   4/(πk) = 0.0000
+ 330 Hz  0.4243   4/(πk) = 0.4244
+ 440 Hz  0.0009   4/(πk) = 0.0000
+ 550 Hz  0.2545   4/(πk) = 0.2546
+ 660 Hz  0.0009   4/(πk) = 0.0000
+ 770 Hz  0.1817   4/(πk) = 0.1819
+```
+
+The odd multiples match 4/(πk) to three decimal places, and the even ones read
+`0.0009`, close to 0. They are not exactly 0 because of the 220 samples where the
+sine crosses zero. Rounding leaves those values a hair above or below 0, `np.sign`
+turns them into +1 or -1, and the upper and lower halves come out a sample apart.
+Set those samples to 0 and the even multiples read `0.0000`.
+
+## So
+
+- A square wave uses odd multiples of 110 Hz only, a sawtooth all of them, and the
+  amplitudes fall as one over the multiple
+- With 40 sines the horn beside the corner still stands at `1.1790` - about 9% of
+  the jump
+- A sine is the shadow of a turning circle. Chain the circles, and the tip of the
+  arrows draws a line on a plane
+- Three arrows bring the star to `3.0%`, ten to `0.6%`
+
+But how does anyone find out that a square wave holds odd multiples only, at
+4/(πk)? The next part winds a signal around a circle to find which frequencies are
+in it, and how much of each.
