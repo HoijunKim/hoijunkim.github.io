@@ -108,6 +108,30 @@ the same way spreads until `65` bins stand above `0.01`, and the tallest of them
 `0.6374`. Why it spreads, and how to make it spread less, is part six. A voice does not land
 on the bins either.
 
+## Adding a voice back up from sines
+
+Time to test the title on a voice. Go back to the microphone figure, hold an "ah"
+and press "capture this sound". It keeps the last `32768` samples (about `0.68` s
+from a 48 kHz microphone), takes their spectrum and picks out up to 30 sines below
+2000 Hz, tallest bar first.
+
+Each sine picked out has an amplitude, a frequency and a phase. The strong line
+adds a few of them back; the faint line is the captured sound as it was. **Raise
+the number of sines kept from 1 and play the sines added back against the
+original.** Find for yourself how many it takes to sound like "ah".
+
+The frequencies are listed lowest first. See whether they sit near whole multiples
+of one frequency - the spacing of the bars in the voice section. "Energy the sines
+carry" shows how much of the original sound's energy the kept sines hold.
+
+A sine sounds at the same strength and pitch from start to end, so the wobble of a
+voice is not in the sines added back.
+
+The picking is done in the browser with this series' FFT. A voice's frequencies
+fall between bins and spread, so the true frequency and amplitude are read back
+from the height ratio of the tallest bin and its neighbour. Part six looks at
+this, with the windows that make the spread smaller.
+
 ## Try it
 
 The same thing in NumPy: one second of the three sine waves, and `np.fft.rfft` for
@@ -152,6 +176,8 @@ four.
   point of the wave from `1.3876` to `1` and leaves the bars where they were
 - A held vowel puts its bars at whole multiples of its fundamental. The spacing
   follows the pitch, the heights follow the vowel
+- Split a captured voice with an FFT, keep its tallest bars as sines and add them
+  back: how many it takes to sound like "ah" can be measured by ear
 - One line, `np.fft.rfft`, turns a wave into its spectrum
 
 The next part goes the other way: whether a square wave, all corners, can be built
